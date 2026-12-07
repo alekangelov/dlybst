@@ -1,0 +1,1 @@
+import{Fr as e,Pr as t}from"./index-COxRANLC.js";var n=e(`sleep`,{add:`add/sleep`}),r=e=>t(n.to(e));export{r as n,n as t};
