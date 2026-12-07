@@ -72,9 +72,14 @@ export function consistency(nights: Night[], today: ISODate, days = WINDOW): num
 }
 
 /** Usual bed and wake clock times: medians of the last `n` logged nights, falling back to 23:00 / 07:00. */
+/** Nights shorter than this are fragments (a 1 a.m. "Woke up", a night shift) and don't define your rhythm. */
+export const USUAL_MIN_MINUTES = 240;
+/** Real nights needed before history replaces the 23:00 / 07:00 defaults. */
+export const USUAL_MIN_NIGHTS = 3;
+
 export function usualTimes(nights: Night[], n = WINDOW): { bed: number; wake: number; fromHistory: boolean } {
-  const last = byDate(nights).slice(-n);
-  if (!last.length) return { bed: DEFAULT_BED, wake: DEFAULT_WAKE, fromHistory: false };
+  const last = byDate(nights.filter((x) => (x.wakeAt - x.bedAt) / 60_000 >= USUAL_MIN_MINUTES)).slice(-n);
+  if (last.length < USUAL_MIN_NIGHTS) return { bed: DEFAULT_BED, wake: DEFAULT_WAKE, fromHistory: false };
   return {
     bed: Math.round(circMedian(last.map((x) => clockOf(x.bedAt)))!),
     wake: Math.round(circMedian(last.map((x) => clockOf(x.wakeAt)))!),

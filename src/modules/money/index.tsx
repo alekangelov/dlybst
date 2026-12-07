@@ -106,6 +106,10 @@ export const money = defineModule<MoneyM>({
 
   importLegacy: {
     label: 'Import bdgt backup',
+    check(text) {
+      const file = parseBackup(text);
+      return `${file.data.transactions.length} transactions from ${file.exportedAt.slice(0, 10)}`;
+    },
     async run(text) {
       const file = parseBackup(text);
       await importData(db, file);

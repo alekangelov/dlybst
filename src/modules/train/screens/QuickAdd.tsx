@@ -35,7 +35,10 @@ const subscribe = (cb: () => void) => {
 };
 
 /** `#/add?weight=81.2&kcal=650&protein=40&ride=75&type=z2&date=YYYY-MM-DD` — for iOS Shortcuts. */
-export function QuickAdd() {
+/** `embedded`: inside the shared Add tab (no screen wrapper or header; Today means the app's Today). */
+export function QuickAdd({ embedded = false }: { embedded?: boolean } = {}) {
+  const wrap = embedded ? 'stack' : 'screen';
+  const today = embedded ? '#/' : href('');
   const hash = useSyncExternalStore(subscribe, () => window.location.hash);
   const [result, setResult] = useState<Result | null | undefined>();
 
@@ -66,13 +69,13 @@ export function QuickAdd() {
 
   if (result === null) {
     return (
-      <div className="screen">
-        <Header backTo="" backLabel="Today" eyebrow="Shortcuts" title="Nothing to log" />
+      <div className={wrap}>
+        {!embedded && <Header backTo="" backLabel="Today" eyebrow="Shortcuts" title="Nothing to log" />}
         <Card>
           <Empty title="No new data in this link" text="This screen logs weight, calories, protein and rides from iOS Shortcuts links." />
         </Card>
         <a className="btn secondary block" href={href('settings/shortcuts')}>See link formats</a>
-        <a className="btn primary block" href={href('')}>Go to Today</a>
+        <a className="btn primary block" href={today}>Go to Today</a>
       </div>
     );
   }
@@ -80,8 +83,8 @@ export function QuickAdd() {
   const ok = result.parts.length > 0;
   const day = result.date && result.date !== result.today ? ` for ${fmtDay(result.date)}` : '';
   return (
-    <div className="screen">
-      <Header eyebrow="Shortcuts" title={ok ? 'Logged' : 'Nothing logged'} />
+    <div className={wrap}>
+      {!embedded && <Header eyebrow="Shortcuts" title={ok ? 'Logged' : 'Nothing logged'} />}
       {ok && (
         <Card className="qa-done">
           <span className="g-ic" aria-hidden="true"><Check /></span>
@@ -101,7 +104,7 @@ export function QuickAdd() {
           </ul>
         </Card>
       )}
-      <a className="btn primary block" href={href('')}>Go to Today</a>
+      <a className="btn primary block" href={today}>Go to Today</a>
     </div>
   );
 }

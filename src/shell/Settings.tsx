@@ -27,7 +27,7 @@ function Main({ s }: ShellProps) {
   return (
     <div className="screen">
       <Header title="Settings" backTo="" backLabel="Today" />
-      <div className="s-cap">Modules</div>
+      <div className="eyebrow s-cap">Modules</div>
       <Card flush>
         {MODULES.map((m) => {
           const Icon = m.icon;
@@ -53,7 +53,7 @@ function Main({ s }: ShellProps) {
 
       {s.enabled.length > 0 && (
         <>
-          <div className="s-cap">Module settings</div>
+          <div className="eyebrow s-cap">Module settings</div>
           <Card flush>
             {MODULES.filter((m) => on.has(m.id)).map((m) => (
               <LinkRow key={m.id} to={`life/${m.id}/${m.settingsPath ?? 'settings'}`} label={m.name} />
@@ -62,7 +62,7 @@ function Main({ s }: ShellProps) {
         </>
       )}
 
-      <div className="s-cap">Data</div>
+      <div className="eyebrow s-cap">Data</div>
       <Card flush>
         <LinkRow to="settings/data" label="Backup, restore, import" value={since === undefined ? 'Never backed up' : since === 0 ? 'Today' : `${since} d ago`} />
       </Card>
@@ -107,7 +107,8 @@ function Data({ s }: ShellProps) {
   const importLegacy = async (m: AnyModule, f: File) => {
     try {
       const text = await f.text();
-      if (!confirm(`Replace all ${m.name} data with this backup?`)) return;
+      const summary = m.importLegacy!.check(text);
+      if (!confirm(`Replace all ${m.name} data with this backup (${summary})?`)) return;
       const n = await m.importLegacy!.run(text);
       if (!s.enabled.includes(m.id)) await updateApp({ enabled: MODULES.map((x) => x.id).filter((x) => x === m.id || s.enabled.includes(x)) });
       toast(`Imported ${n} rows into ${m.name}`);
@@ -130,7 +131,7 @@ function Data({ s }: ShellProps) {
   return (
     <div className="screen">
       <Header title="Data" backTo="settings" backLabel="Settings" />
-      <div className="s-cap">Backup</div>
+      <div className="eyebrow s-cap">Backup</div>
       <Card flush>
         <button type="button" className="list-row s-btn" disabled={busy} onClick={backup}>
           <span className="grow">Export backup</span>
@@ -153,7 +154,7 @@ function Data({ s }: ShellProps) {
         }}
       />
 
-      <div className="s-cap">Move in from the old apps</div>
+      <div className="eyebrow s-cap">Move in from the old apps</div>
       <Card flush>
         {MODULES.filter((m) => m.importLegacy).map((m) => (
           <button
@@ -183,7 +184,7 @@ function Data({ s }: ShellProps) {
         }}
       />
 
-      <div className="s-cap">Try it out</div>
+      <div className="eyebrow s-cap">Try it out</div>
       <Card flush>
         <button
           type="button"
@@ -198,7 +199,7 @@ function Data({ s }: ShellProps) {
         </button>
       </Card>
 
-      <div className="s-cap">Danger zone</div>
+      <div className="eyebrow s-cap">Danger zone</div>
       <Card flush>
         <button type="button" className="list-row s-btn danger-text" onClick={erase}>
           <span className="grow">Erase all data</span>

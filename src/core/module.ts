@@ -94,7 +94,12 @@ export interface ModuleDef<M = unknown> {
   daily?(m: M, from: ISODate, to: ISODate): Map<ISODate, Record<string, number>>;
 
   /** Legacy backup import (bdgt/wrk). Returns rows imported. Throws a readable error. */
-  importLegacy?: { label: string; run(text: string): Promise<number> };
+  importLegacy?: {
+    label: string;
+    /** Validates without writing; throws a readable error. Returns a short summary for the confirm ("284 transactions"). */
+    check(text: string): string;
+    run(text: string): Promise<number>;
+  };
   /** Fills the module with believable sample data (screenshots, trying it out). */
   demo?(): Promise<void>;
   /** Wipes this module's tables. */

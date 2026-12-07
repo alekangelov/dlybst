@@ -83,3 +83,6 @@
 @media (prefers-reduced-motion: reduce) {
   .mcard:active { transform: none; }
 }
+
+/* Module setup flows (bdgt/wrk onboarding) render inside the shell: keep their actions clear of the tab bar. */
+.route .onb { padding-bottom: calc(var(--bar-bottom) + 96px); min-height: 100dvh; }

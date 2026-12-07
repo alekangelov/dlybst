@@ -105,6 +105,13 @@ describe('usual times and bedtime', () => {
     expect(fmtClock(u.wake)).toBe('07:00');
     expect(u.fromHistory).toBe(true);
   });
+  test('fragments and thin history keep the defaults', () => {
+    // A 2 h "Woke up" at 01:40 must not move tonight's bedtime to 18:00.
+    expect(usualTimes([night(today, '23:00', '01:40')]).fromHistory).toBe(false);
+    expect(usualTimes([night(addDays(today, -1), '23:10', '06:50'), night(today, '23:00', '01:40')]).fromHistory).toBe(false);
+    const ns = [night(addDays(today, -3), '23:00', '07:00'), night(addDays(today, -2), '23:00', '07:00'), night(addDays(today, -1), '23:00', '07:00'), night(today, '23:00', '01:40')];
+    expect(fmtClock(usualTimes(ns).wake)).toBe('07:00');
+  });
   test('only the last 14 nights', () => {
     const ns = [...series(addDays(today, -20), 10, '21:00', '05:00'), ...series(today, 14, '23:00', '07:00')];
     expect(fmtClock(usualTimes(ns).bed)).toBe('23:00');

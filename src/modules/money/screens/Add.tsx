@@ -138,7 +138,7 @@ export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
 
   if (!m.activeAccounts.length) {
     return (
-      <div className="screen">
+      <div className={onDone ? "stack" : "screen"}>
         {!onDone && <Header title="Add" />}
         <div className="card empty">
           <div className="h3">Add an account first</div>
@@ -150,7 +150,7 @@ export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
 
   const dateLabel = fmtRelDay(date, m.today);
   return (
-    <div className="screen add-screen">
+    <div className={onDone ? "stack add-embed" : "screen add-screen"}>
       <Segmented
         label="Type"
         value={mode}

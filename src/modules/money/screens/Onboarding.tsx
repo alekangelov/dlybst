@@ -167,10 +167,11 @@ export function Onboarding() {
             <span>{Money.symbol(currency)}</span>
             <MoneyInput value={income} onCommit={setIncome} label="Monthly income" placeholder="0" className="" />
           </div>
-          {split && <div className="small muted">50/30/20 would be {fmt(split.needs)} needs · {fmt(split.wants)} wants · {fmt(split.savings)} savings.</div>}
+          {/* Always present so committing the amount on blur never shifts the buttons under a tap. */}
+          <div className="small muted">{split ? `50/30/20 would be ${fmt(split.needs)} needs · ${fmt(split.wants)} wants · ${fmt(split.savings)} savings.` : 'We’ll suggest a 50/30/20 split from it.'}</div>
           <div className="onb-actions">
             <button type="button" className="btn primary block" onClick={next}>Continue</button>
-            {!income && <button type="button" className="btn ghost block" onClick={next}>Skip for now</button>}
+            <button type="button" className="btn ghost block" style={income ? { visibility: 'hidden' } : undefined} onClick={next}>Skip for now</button>
           </div>
         </div>
       )}

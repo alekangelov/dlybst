@@ -87,7 +87,7 @@ export function CsvImport({ m }: { m: Model }) {
             <div className="small muted">Export transactions from your bank as CSV. bdgt finds the date, amount and payee columns, spots duplicates and remembers the layout for next time.</div>
             <label className="btn primary block" style={{ position: 'relative' }}>
               <FileUp size={18} /> Choose file
-              <input type="file" accept=".csv,text/csv,text/plain" style={{ position: 'absolute', inset: 0, opacity: 0 }} onChange={async (e) => { const f = e.target.files?.[0]; if (f) await load(await f.text()); }} />
+              <input type="file" accept=".csv,text/csv,text/plain" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0 }} onChange={async (e) => { const f = e.target.files?.[0]; if (f) await load(await f.text()); }} />
             </label>
             <textarea className="input text" style={{ height: 120, padding: 12, fontSize: 14 }} placeholder="…or paste CSV text" value={text} onChange={(e) => setText(e.target.value)} aria-label="CSV text" />
             {text.trim() && <button type="button" className="btn secondary block" onClick={() => load(text)}>Use pasted text</button>}

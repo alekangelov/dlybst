@@ -134,6 +134,10 @@ export const train = defineModule<TrainM>({
 
   importLegacy: {
     label: 'Import wrk backup',
+    check(text) {
+      const file = parseBackup(text);
+      return `${file.data.workouts.length} workouts from ${file.exportedAt.slice(0, 10)}`;
+    },
     async run(text) {
       const file = parseBackup(text);
       await importData(db, file);

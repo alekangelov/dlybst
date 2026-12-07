@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { AppSettings } from '../core/db';
 import type { ModuleId } from '../core/module';
+import { Ring } from '../ui/charts';
 import { Card, Toggle } from '../ui/kit';
 import { MODULES } from '../modules';
 import { updateApp } from './state';
@@ -18,7 +19,7 @@ export function Onboarding(_: { s: AppSettings }) {
     <div className="onb">
       {step === 'welcome' ? (
         <div className="onb-welcome" key="welcome">
-          <div className="onb-mark" aria-hidden="true"><i /><i /><i /></div>
+          <div aria-hidden="true"><Ring value={0.72} size={64} stroke={7} label="" /></div>
           <h1 className="onb-wordmark">dlybst</h1>
           <p className="onb-lede">Money, training, sleep, people, home and a line a day. One look each morning. Everything stays on your phone.</p>
           <div className="onb-actions">

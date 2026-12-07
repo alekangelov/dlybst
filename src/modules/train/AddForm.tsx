@@ -20,7 +20,7 @@ export default function TrainAdd({ type, onDone, m: { o } }: AddProps & { m: Tra
   const day = o.days.find((d) => d.date === o.today) ?? { date: o.today };
 
   let body;
-  if (shortcut) body = <QuickAdd />;
+  if (shortcut) body = <QuickAdd embedded />;
   else if (type === 'ride') body = <RideEntry date={o.today} o={o} onDone={onDone} />;
   else if (type === 'food') {
     body = (
