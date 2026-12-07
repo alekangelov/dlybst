@@ -1,6 +1,5 @@
-import { CircleCheck, CloudDownload, Hourglass, Repeat, Scale, Settings as Gear } from 'lucide-react';
+import { CircleCheck, Hourglass, Repeat, Scale, Settings as Gear } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { exportBackupFile } from '../db/exportFile';
 import { addDays, DOW_SHORT, dowShort, fmtDay, fmtRelDay, weekStart } from '../domain/dates';
 import { detectRecurring } from '../domain/detect';
 import { goalProgress } from '../domain/goals';
@@ -8,7 +7,7 @@ import { Money } from '../domain/money';
 import { dueSoon } from '../domain/recurring';
 import { isReady, readyIn } from '../domain/wishlist';
 import { href } from '../router';
-import { db, repo } from '../store';
+import { repo } from '../store';
 import { Ring } from '../ui/charts';
 import { Amount, Card, CatBadge, Header, PaceBar } from '../ui/kit';
 import { toast } from '../ui/toast';
@@ -101,7 +100,7 @@ export function Today({ m, g }: { m: Model; g: Gamify }) {
       <Recent m={m} />
       <Goals m={m} />
       <ScoreCard m={m} g={g} />
-      <BackupNudge m={m} />
+
       <AffordSheet m={m} open={afford} onClose={() => setAfford(false)} />
     </div>
   );
@@ -316,27 +315,3 @@ function Part({ v, max, k }: { v: number; max: number; k: string }) {
   );
 }
 
-function BackupNudge({ m }: { m: Model }) {
-  const last = m.settings.lastBackupAt;
-  const days = last ? Math.floor((Date.now() - last) / 86_400_000) : undefined;
-  if (m.transactions.length < 15 || (days !== undefined && days < 14)) return null;
-  return (
-    <Card>
-      <div className="callout warn">
-        <CloudDownload />
-        <div className="grow">
-          <div className="h3">Back up your data</div>
-          <div className="small muted">{days === undefined ? 'Never backed up.' : `Last backup ${days} days ago.`} Everything lives on this phone only.</div>
-          <button
-            type="button"
-            className="btn secondary sm"
-            style={{ marginTop: 10 }}
-            onClick={() => exportBackupFile(db).then((ok) => ok && toast('Backup saved')).catch((e: Error) => toast(`Backup failed: ${e.message}`))}
-          >
-            Export backup
-          </button>
-        </div>
-      </div>
-    </Card>
-  );
-}

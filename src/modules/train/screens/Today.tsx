@@ -7,7 +7,7 @@ import { Ring, Sparkline } from '../ui/charts';
 import { Card, CountUp, fmt1, fmtInt, wt } from '../ui/kit';
 import { ridePath, useRideTimer } from '../ui/rideTimer';
 import '../ui/ride.css';
-import { BackupReminder, GoalsCard, showReviewToday, WeekReviewCard } from './insights';
+import { GoalsCard, showReviewToday, WeekReviewCard } from './insights';
 import { useOverview, type Overview } from './overview';
 import { TodayScore } from './trophies';
 
@@ -62,7 +62,7 @@ export function Today() {
 
       {showReviewToday(o.now) && <WeekReviewCard o={o} compact />}
       <GoalsCard o={o} />
-      <BackupReminder o={o} />
+
 
       <div className="small muted" style={{ textAlign: 'center', marginTop: 4 }}>
         {PHASE_LABEL[s.phase]} · week {o.phaseWeek}

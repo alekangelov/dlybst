@@ -1,29 +1,9 @@
-import { toISO as toISODate } from '../domain/dates';
-import { exportData } from './backup';
-import type { BdgtDB } from './schema';
+import { exportAppBackup } from '../../../core/exportFile';
 
 /**
- * Exports a JSON backup via the share sheet (iOS) or a download, then stamps `lastBackupAt`.
- * Returns false if the user cancelled the share sheet. Throws on real failures.
+ * In dlybst a backup is always the whole app (every module), so module "Export backup" buttons
+ * produce the same file as Settings → Data. The argument is kept for the old call sites.
  */
-export async function exportBackupFile(db: BdgtDB): Promise<boolean> {
-  const data = await exportData(db);
-  const name = `bdgt-backup-${toISODate(new Date())}.json`;
-  const file = new File([JSON.stringify(data)], name, { type: 'application/json' });
-  try {
-    if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: name });
-    } else {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(file);
-      a.download = name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-    }
-  } catch (e) {
-    if ((e as Error).name === 'AbortError') return false;
-    throw e;
-  }
-  await db.settings.update('main', { lastBackupAt: Date.now() });
-  return true;
+export async function exportBackupFile(_db?: unknown): Promise<boolean> {
+  return exportAppBackup();
 }

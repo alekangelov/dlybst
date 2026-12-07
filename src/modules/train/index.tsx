@@ -108,7 +108,7 @@ export const train = defineModule<TrainM>({
     g.milestones.map((x) => ({ id: `train.${x.id}`, module: 'train', title: x.title, detail: x.description, unlocked: x.unlocked, progress: x.pct })),
 
   metrics: () => [
-    { id: 'trained', label: 'training days', fmt: (v) => `${Math.round(Math.abs(v) * 100)}%`, verb: ['trained', 'more often', 'less often'], driver: true, split: () => ['rest days', 'training days'] },
+    { id: 'trained', label: 'training days', fmt: (v) => `${Math.round(Math.abs(v) * 100)}%`, verb: ['trained', 'more often', 'less often'], driver: true, split: () => ['on rest days', 'on training days'] },
     { id: 'kcal', label: 'calories', fmt: (v) => `${Math.round(Math.abs(v))} kcal`, verb: ['ate', 'more', 'less'] },
     { id: 'sets', label: 'sets', fmt: (v) => `${Math.round(Math.abs(v) * 10) / 10} sets`, verb: ['did', 'more sets', 'fewer sets'] },
   ],
@@ -140,5 +140,6 @@ export const train = defineModule<TrainM>({
       return Object.values(file.data).reduce((n, rows) => n + rows.length, 0);
     },
   },
+  demo: () => repo.loadDemo(),
   clear: () => repo.wipe(),
 });

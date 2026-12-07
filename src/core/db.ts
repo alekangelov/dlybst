@@ -13,6 +13,8 @@ export interface AppSettings {
   celebrated?: { id: string; at: number }[];
   /** Share of the day's dos done, by date (0..1). Written as the day goes. */
   ringHistory: Record<string, number>;
+  /** Week (Monday ISO date) whose Today insight was dismissed. */
+  insightDismissed?: string;
   /** Last Add type used. */
   lastAdd?: string;
 }

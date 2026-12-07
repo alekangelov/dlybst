@@ -359,6 +359,18 @@ export function makeRepo(db: WrkDB) {
     });
   }
 
+  /** Ten weeks of believable training data (screenshots, trying it out). */
+  async function loadDemo(now = new Date()): Promise<void> {
+    const { demoTrain } = await import('./demo');
+    const d = demoTrain(await db.templates.toArray(), now);
+    await db.transaction('rw', db.workouts, db.rides, db.days, db.settings, async () => {
+      await db.workouts.bulkPut(d.workouts);
+      await db.rides.bulkPut(d.rides);
+      await db.days.bulkPut(d.days);
+      await db.settings.update('main', { onboarded: true, defaultUnit: 'kg', celebrated: undefined });
+    });
+  }
+
   async function wipe(): Promise<void> {
     await db.transaction('rw', [db.exercises, db.templates, db.workouts, db.rides, db.days, db.settings], async () => {
       await Promise.all([db.exercises, db.templates, db.workouts, db.rides, db.days, db.settings].map((t) => t.clear()));
@@ -377,6 +389,6 @@ export function makeRepo(db: WrkDB) {
     saveTemplate, createTemplate, duplicateTemplate, deleteTemplate,
     saveExercise, createExercise, setExerciseUnit,
     needsOnboarding, completeOnboarding,
-    wipe,
+    wipe, loadDemo,
   };
 }

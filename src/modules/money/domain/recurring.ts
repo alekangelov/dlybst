@@ -1,10 +1,13 @@
-import { addDays, addMonths, daysBetween, type ISODate } from './dates';
+import { stepAfter, type Every } from '../../../core/recurrence';
+import { addDays, daysBetween, type ISODate } from './dates';
 import type { Cents } from './money';
 import type { Cadence, Recurring, Transaction } from './types';
 
+const EVERY: Record<Cadence, Every> = { weekly: { n: 1, unit: 'week' }, monthly: { n: 1, unit: 'month' }, yearly: { n: 1, unit: 'year' } };
+
+/** Shared recurrence engine (core/recurrence), in bdgt's three cadences. */
 export function nextAfter(date: ISODate, cadence: Cadence, anchorDay?: number): ISODate {
-  if (cadence === 'weekly') return addDays(date, 7);
-  return addMonths(date, cadence === 'monthly' ? 1 : 12, anchorDay);
+  return stepAfter(date, EVERY[cadence], anchorDay);
 }
 
 export interface Occurrence {

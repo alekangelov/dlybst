@@ -25,17 +25,18 @@ export interface AppMilestone {
 /** A daily number a module offers to cross-module insights. */
 export interface MetricDef {
   id: string;
-  /** "sleep", "spend", … used in sentences: "after nights under 6 h you {effect}". */
+  /** Plain noun for lists: "sleep", "spend", "mood". */
   label: string;
   /** Formats a difference in this metric: "€18", "0.4 points", "22 min". */
   fmt: (v: number) => string;
-  /** Wording for "more"/"less" of it: ["spent", "more", "less"]. */
+  /** Outcome wording: [verb, word when higher, word when lower] → "you spent €18 more". */
   verb: [string, string, string];
-  /** Where the value applies: 0 = same day, 1 = the metric is compared with the *next* day's outcomes (e.g. sleep). */
-  leads?: boolean;
-  /** Can be a cause in a pair (sleep hours, trained) vs only an outcome (spend). */
+  /** Can be the cause side of a comparison (sleep hours, trained, social). */
   driver?: boolean;
-  /** Median-split label for drivers: (median) => ["under 6 h", "6 h or more"]. */
+  /**
+   * Driver buckets as adverbial phrases, low first: (median) → ["after nights under 6.5 h", "after 6.5 h or more"],
+   * ["on rest days", "on training days"]. 0/1 metrics split 0 vs 1; others below vs at-or-above the median.
+   */
   split?: (median: number) => [string, string];
 }
 

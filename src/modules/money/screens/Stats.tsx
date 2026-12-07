@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { DOW_SHORT, fmtDay, monthShort, periodLabel, shiftPeriod, toISO } from '../domain/dates';
 import { detectRecurring } from '../domain/detect';
 import { heatGrid } from '../domain/habits';
+import { Heatmap as HeatGrid } from '../../../ui/Heatmap';
 import { history, movers, netWorthSeries, spendByWeekday, subscriptions, summarize } from '../domain/insights';
 import { inRange, spendByCategory } from '../domain/ledger';
 import type { Milestone, MilestoneGroup } from '../domain/milestones';
@@ -147,30 +148,13 @@ function Overview({ m }: { m: Model }) {
 export function Heatmap({ m }: { m: Model }) {
   const grid = useMemo(() => heatGrid(m.facts, m.today, 17), [m.facts, m.today]);
   const zero = grid.flat().filter((d) => !d.future && d.date >= m.facts.since && d.level === 0).length;
+  const cells = grid.map((w) => w.map((d) => ({ date: d.date, level: d.level, mark: d.noSpend, title: `${fmtDay(d.date)}${d.noSpend ? ' · no spend' : ''}` })));
   return (
     <Card>
       <div className="card-title">
         <div className="eyebrow">Daily spend</div>
-        <div className="heat-legend">
-          <span>Less</span>
-          <i style={{ background: 'var(--surface2)' }} />
-          <i style={{ background: '#3d3f45' }} />
-          <i style={{ background: '#6b6e75' }} />
-          <i style={{ background: '#b4b6bb' }} />
-          <i style={{ background: 'var(--warn)' }} />
-          <span>2×+</span>
-        </div>
       </div>
-      <div className="heat-wrap">
-        <div className="heat-dow" aria-hidden="true">
-          {DOW_SHORT.map((d, i) => <span key={d}>{i % 2 === 0 ? d.slice(0, 1) : ''}</span>)}
-        </div>
-        <div className="heat" role="img" aria-label="Calendar heatmap of daily flexible spending versus the daily budget">
-          {grid.flat().map((d) => (
-            <i key={d.date} className={`l${d.level}${d.future ? ' future' : ''}${d.noSpend && d.level === 0 ? ' ns' : ''}${d.date === m.today ? ' today' : ''}`} title={`${fmtDay(d.date)}${d.noSpend ? ' · no spend' : ''}`} />
-          ))}
-        </div>
-      </div>
+      <HeatGrid cells={cells} today={m.today} hotTop legend={['Less', '2×+']} label="Calendar heatmap of daily flexible spending versus the daily budget" />
       <div className="small muted" style={{ marginTop: 10 }}>
         Shades are relative to your daily budget. Outlined squares are no-spend check-ins. {zero} zero-spend days.
       </div>
