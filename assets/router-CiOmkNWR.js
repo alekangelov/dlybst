@@ -1,0 +1,1 @@
+import{Dr as e,Or as t,Tr as n}from"./index-DrqrTAqC.js";var r=t(`home`,{add:`add/chore`}),i=t=>e(r.to(t));function a(e){n(r.to(e))}export{a as n,i as r,r as t};

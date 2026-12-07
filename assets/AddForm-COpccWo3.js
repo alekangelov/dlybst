@@ -1,0 +1,1 @@
+import{Cr as e,wr as t}from"./index-DrqrTAqC.js";import{t as n}from"./router-hGqOYJlG.js";import{t as r}from"./Add-WGRS6OPN.js";var i=e();function a({m:e,onDone:a}){return(0,i.jsx)(t.Provider,{value:n,children:(0,i.jsx)(r,{m:e.m,onDone:a})})}export{a as default};

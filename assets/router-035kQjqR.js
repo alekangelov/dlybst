@@ -1,0 +1,1 @@
+import{Dr as e,Or as t}from"./index-DrqrTAqC.js";var n=t(`sleep`,{add:`add/sleep`}),r=t=>e(n.to(t));export{r as n,n as t};
