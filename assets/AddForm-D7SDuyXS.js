@@ -1,1 +1,0 @@
-import{Ar as e,jr as t}from"./index-COxRANLC.js";import{t as n}from"./router-BAg5FAhy.js";import{t as r}from"./Add-Do_dOfaT.js";var i=e();function a({m:e,onDone:a}){return(0,i.jsx)(t.Provider,{value:n,children:(0,i.jsx)(r,{m:e.full,onDone:a})})}export{a as default};

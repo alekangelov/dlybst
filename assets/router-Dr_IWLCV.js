@@ -1,0 +1,1 @@
+import{Fr as e,Mr as t,Pr as n}from"./index-BmZVlUu4.js";var r=e(`people`,{add:`add/contact`}),i=e=>n(r.to(e));function a(e){t(r.to(e))}export{a as n,i as r,r as t};
