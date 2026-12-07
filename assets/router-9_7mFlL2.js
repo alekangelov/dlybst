@@ -1,0 +1,1 @@
+import{Dr as e,Or as t,Tr as n}from"./index-0apcLSuq.js";var r=t(`people`,{add:`add/contact`}),i=t=>e(r.to(t));function a(e){n(r.to(e))}export{a as n,i as r,r as t};
