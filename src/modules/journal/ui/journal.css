@@ -1,0 +1,57 @@
+/* Journal — module-only styles (prefix jr-). Everything else comes from the shared kit. */
+
+/* Today card: a sentence, so a calmer size than numeric heroes. The card keeps one line + ellipsis. */
+.jr-hero { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+
+.jr-center { text-align: center; }
+.card .jr-prompt { margin-bottom: 12px; }
+.jr-prompt { text-wrap: balance; }
+
+/* ---------- editor ---------- */
+.jr-moods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.jr-mood {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-height: 64px; padding: 6px 2px; border: 0; border-radius: var(--field-r);
+  background: var(--surface2); color: var(--muted); cursor: pointer;
+  font: 600 11px/1 var(--font); white-space: nowrap;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: transform 160ms var(--ease-out);
+}
+.jr-mood svg { width: 26px; height: 26px; stroke-width: 1.8; }
+.jr-mood:active { transform: scale(0.94); }
+.jr-mood[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); }
+
+.jr-count { margin-top: 6px; text-align: right; }
+.jr-tags { align-items: center; }
+.jr-tag-add svg { width: 14px; height: 14px; }
+.jr-tag-input.input { width: 128px; height: 36px; border-radius: var(--pill); padding: 0 14px; }
+
+/* ---------- lists ---------- */
+.jr-row { gap: 12px; }
+.jr-row .grow { display: block; }
+.jr-date { display: flex; flex-direction: column; align-items: center; width: 32px; flex: none; line-height: 1.1; }
+.jr-date span { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.jr-date b { font-size: 17px; font-weight: 700; }
+.jr-text, .jr-rtags { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jr-rtags { margin-top: 2px; }
+
+/* Mood badge: same shades as the heatmap (Rough/Low dimmest, Great white). */
+.jr-badge {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 8px;
+  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: var(--surface3); color: var(--text);
+}
+.jr-badge.m3 { background: #6b6e75; }
+.jr-badge.m4 { background: #b4b6bb; color: var(--accent-ink); }
+.jr-badge.m5 { background: var(--accent); color: var(--accent-ink); }
+
+/* ---------- on this day ---------- */
+.jr-memories { gap: 0; }
+.jr-memory { display: block; padding: 2px 0 10px; }
+.jr-memory + .jr-memory { border-top: 1px solid var(--line); padding-top: 10px; }
+.jr-memory:last-child { padding-bottom: 0; }
+.jr-quote { margin-top: 4px; font-size: 17px; line-height: 1.35; text-wrap: pretty; }
+
+/* ---------- mood ---------- */
+.jr-tagrow { cursor: default; }
+.jr-tagrow .pbar { margin-top: 8px; }

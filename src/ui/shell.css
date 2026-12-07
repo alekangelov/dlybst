@@ -40,7 +40,7 @@
 .tile-value .hero-u { font-size: 14px; }
 
 /* Add */
-.add-types { padding-bottom: 2px; }
+.add-types { padding-bottom: 2px; position: relative; }
 .add-types .chip { flex: none; min-height: 36px; white-space: nowrap; }
 .add-train { gap: 14px; }
 

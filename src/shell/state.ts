@@ -7,7 +7,7 @@ import { MODULES } from '../modules';
 export const useAppSettings = () => useLiveQuery(() => appDb.settings.get('app'));
 
 export async function ensureApp(): Promise<void> {
-  if (!(await appDb.settings.get('app'))) await appDb.settings.put(defaultAppSettings(['money', 'train']));
+  if (!(await appDb.settings.get('app'))) await appDb.settings.put(defaultAppSettings(MODULES.map((m) => m.id)));
   for (const m of MODULES) await m.seed?.().catch(() => undefined);
 }
 

@@ -8,10 +8,6 @@
 .neg-over { color: var(--warn); }
 
 /* ---------- pace bar ---------- */
-.pbar { position: relative; height: 8px; border-radius: 4px; background: var(--surface2); }
-.pbar > i { position: absolute; inset: 0; border-radius: 4px; background: var(--accent); transform-origin: left center; animation: bar-in 800ms var(--ease-out) backwards 120ms; }
-.pbar.over > i { background: var(--warn); }
-.pbar > b { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--muted); box-shadow: 0 0 0 2px var(--surface); }
 
 /* ---------- category icon ---------- */
 .cat-ic { width: 36px; height: 36px; border-radius: 11px; background: var(--surface2); display: grid; place-items: center; flex: none; color: var(--text); }

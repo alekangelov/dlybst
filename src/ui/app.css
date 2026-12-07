@@ -234,6 +234,12 @@ input[type='date'].input { font-weight: 500; }
 .big-input input::placeholder { color: var(--surface3); }
 .big-input span { font-size: 20px; font-weight: 600; color: var(--muted); }
 
+/* ---------- progress bar (PaceBar) ---------- */
+.pbar { position: relative; height: 8px; border-radius: 4px; background: var(--surface2); }
+.pbar > i { position: absolute; inset: 0; border-radius: 4px; background: var(--accent); transform-origin: left center; animation: bar-in 800ms var(--ease-out) backwards 120ms; }
+.pbar.over > i { background: var(--warn); }
+.pbar > b { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--muted); box-shadow: 0 0 0 2px var(--surface); }
+
 /* ---------- stats ---------- */
 /* heatmap: monochrome intensity, Monday rows on top */
 .heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 4px; }

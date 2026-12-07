@@ -1,0 +1,31 @@
+/* people module. Shared tokens and components live in src/ui/app.css. */
+
+.pp-who { display: flex; flex-direction: column; gap: 1px; min-width: 0; color: var(--text); }
+.pp-name { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-ic { width: 20px; height: 20px; flex: none; color: var(--muted); }
+
+/* overdue row: name left, three 44px buttons right */
+.pp-qrow { cursor: default; gap: 8px; }
+.pp-qrow .pp-who { min-height: 44px; justify-content: center; }
+.pp-kinds { display: flex; gap: 6px; flex: none; }
+
+.pp-pad { padding: 12px 0 14px; border-top: 1px solid var(--line); }
+.pp-sub { padding: 14px 0 2px; }
+.pp-add { cursor: default; gap: 8px; }
+.pp-add .input { height: 44px; }
+.pp-notes { height: auto; min-height: 96px; padding: 10px 12px; line-height: 1.4; resize: vertical; font-family: inherit; display: block; }
+
+/* Add form: tap a person, the kind buttons open under them */
+.pp-pick + .pp-pick > .list-row { border-top: 1px solid var(--line); }
+.pp-pick:first-child > .list-row { border-top: 0; }
+.pp-pick > .list-row { border-top: 0; }
+.pp-pick.open > .list-row .pp-name { font-weight: 600; }
+.pp-pick-kinds {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 0 12px;
+  animation: pp-rise 260ms var(--ease-out) backwards;
+}
+.pp-pick-kinds .btn { min-height: 44px; padding: 0 10px; white-space: nowrap; }
+
+@keyframes pp-rise {
+  from { opacity: 0; transform: translateY(-6px); }
+}

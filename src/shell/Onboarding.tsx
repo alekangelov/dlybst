@@ -6,9 +6,9 @@ import { MODULES } from '../modules';
 import { updateApp } from './state';
 
 /** First run: what dlybst is, then which modules to turn on. Each module runs its own short setup when first opened. */
-export function Onboarding({ s }: { s: AppSettings }) {
+export function Onboarding(_: { s: AppSettings }) {
   const [step, setStep] = useState<'welcome' | 'modules'>('welcome');
-  const [on, setOn] = useState<Set<ModuleId>>(() => new Set(s.enabled.length ? s.enabled : MODULES.map((m) => m.id)));
+  const [on, setOn] = useState<Set<ModuleId>>(() => new Set(MODULES.map((m) => m.id)));
   const finish = async () => {
     const enabled = MODULES.map((m) => m.id).filter((id) => on.has(id));
     await updateApp({ enabled, onboarded: true });
