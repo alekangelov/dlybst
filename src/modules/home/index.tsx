@@ -54,7 +54,7 @@ export const home = defineModule<HomeM>({
   milestones: (m) =>
     milestones(m.items, m.log, m.today).map((x) => ({ id: `home.${x.id}`, module: 'home', title: x.title, detail: x.detail, unlocked: x.unlocked, progress: x.progress })),
 
-  metrics: () => [{ id: 'chores', label: 'chores', fmt: (v) => `${Math.round(Math.abs(v) * 10) / 10} chores`, verb: ['did', 'more chores', 'fewer chores'] }],
+  metrics: () => [{ id: 'chores', label: 'chores', fmt: (v) => `${Math.round(Math.abs(v) * 10) / 10}`, verb: ['did', 'more chores a day', 'fewer chores a day'] }],
   daily: (m, from: ISODate, to: ISODate) => choresDaily(m.log, from, to, m.today),
 
   demo: () => repo.loadDemo(),

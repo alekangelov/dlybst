@@ -2,6 +2,7 @@ import { Wallet } from 'lucide-react';
 import { lazy, useEffect, useMemo } from 'react';
 import { eachDay, type ISODate } from '../../core/dates';
 import { defineModule } from '../../core/module';
+import { Ring } from '../../ui/charts';
 import { Hero, TodayCard } from '../../ui/card';
 import { importData, parseBackup } from './db/backup';
 import { isLogged } from './domain/habits';
@@ -74,6 +75,11 @@ export const money = defineModule<MoneyM>({
         name="Money"
         done={logged}
         warn={s.today < 0}
+        right={
+          <Ring value={Math.min(1, s.used)} size={46} stroke={5} label={`${Math.round(s.used * 100)}% of the flexible budget used`}>
+            <span className="ring-mini num">{Math.round(s.used * 100)}%</span>
+          </Ring>
+        }
         hero={
           <>
             <Amount c={s.today} currency={m.currency} whole="auto" count /> <span className="hero-l">safe</span>

@@ -1,7 +1,8 @@
+import { addDays, weekdayMon, weekStart } from '../../core/dates';
 import { NotebookPen } from 'lucide-react';
 import { lazy } from 'react';
 import { defineModule } from '../../core/module';
-import { Hero, TodayCard } from '../../ui/card';
+import { Hero, TodayCard, WeekDots } from '../../ui/card';
 import { dailyMetrics } from './domain/stats';
 import { type JournalM, useJournalModel } from './model';
 import { repo } from './store';
@@ -25,7 +26,19 @@ export const journal = defineModule<JournalM>({
 
   Card({ m }) {
     const c = m.card;
-    return <TodayCard to="life/journal" icon={NotebookPen} name="Journal" done={c.written} hero={<span className="jr-hero">{c.hero}</span>} sub={c.sub} />;
+    const mon = weekStart(m.today);
+    const days = Array.from({ length: 7 }, (_, i) => m.byDate.has(addDays(mon, i)));
+    return (
+      <TodayCard
+        to="life/journal"
+        icon={NotebookPen}
+        name="Journal"
+        done={c.written}
+        hero={<span className="jr-hero">{c.hero}</span>}
+        sub={c.sub}
+        right={<WeekDots days={days} today={weekdayMon(m.today)} label={`Written ${days.filter(Boolean).length} of 7 days this week`} />}
+      />
+    );
   },
   tile: (m) => ({ value: <Hero v={m.streak} unit={m.streak === 1 ? 'day' : 'days'} />, label: m.wroteToday ? 'streak' : 'streak · write today' }),
   urgency: (m) => (m.wroteToday ? 0 : new Date().getHours() >= 20 ? 35 : 10),

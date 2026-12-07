@@ -1,7 +1,7 @@
 import { Moon } from 'lucide-react';
 import { lazy } from 'react';
 import { defineModule } from '../../core/module';
-import { Hero, TodayCard } from '../../ui/card';
+import { Hero, MiniBars, TodayCard } from '../../ui/card';
 import { dailyMetrics, sleepSplit } from './domain/metrics';
 import { DEBT_WARN } from './domain/summary';
 import { fmtClock, fmtDur } from './domain/time';
@@ -18,6 +18,9 @@ const AddForm = lazy(() => import('./AddForm'));
 const setUp = (m: SleepM) => m.settings.onboarded;
 const debtLine = (min: number) => (min > 0 ? `Sleep debt ${fmtDur(min)}` : 'No sleep debt');
 
+/** Last 7 nights against the target, for the Today card. */
+const week7 = (m: SleepM) => <MiniBars values={m.s.last14.slice(-7).map((n) => n.min)} target={m.settings.targetMin} label="Last 7 nights against your target" />;
+
 export const sleep = defineModule<SleepM>({
   id: 'sleep',
   name: 'Sleep',
@@ -31,7 +34,7 @@ export const sleep = defineModule<SleepM>({
     if (!setUp(m)) return <TodayCard to="life/sleep" icon={Moon} name="Sleep" hero="Set up" sub="Your sleep target in one step" />;
     const { s } = m;
     if (s.lastMin === undefined) {
-      return <TodayCard to="life/sleep" icon={Moon} name="Sleep" warn={s.debt >= DEBT_WARN} hero="Log last night" sub={`Usually ${fmtClock(s.usual.bed)} – ${fmtClock(s.usual.wake)}`} />;
+      return <TodayCard to="life/sleep" icon={Moon} name="Sleep" warn={s.debt >= DEBT_WARN} hero="Log last night" sub={`Usually ${fmtClock(s.usual.bed)} – ${fmtClock(s.usual.wake)}`} right={week7(m)} />;
     }
     return (
       <TodayCard
@@ -42,6 +45,7 @@ export const sleep = defineModule<SleepM>({
         warn={s.debt >= DEBT_WARN}
         hero={<Hero v={fmtDur(s.lastMin)} label="last night" />}
         sub={`${debtLine(s.debt)} · bed by ${fmtClock(s.bedBy)}`}
+        right={week7(m)}
       />
     );
   },

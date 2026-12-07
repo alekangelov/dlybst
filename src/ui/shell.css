@@ -24,13 +24,33 @@
 }
 .mcard-sub { margin-top: 4px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mcard.warn .mcard-hero { color: var(--warn); }
+/* Done for today: the card steps back so what still needs you leads */
+.mcard.is-done .mcard-hero { color: #b4b6bb; }
+.mcard.is-done .mcard-hero .amt-sym, .mcard.is-done .hero-l { color: var(--muted); }
 .hero-v { white-space: nowrap; }
 .hero-u, .hero-l { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
 
-/* Day ring */
-.dayring { display: flex; align-items: center; gap: 16px; }
-.dayring-txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.dayring-txt .h2 { font-size: 20px; line-height: 1.15; text-wrap: balance; }
+/* Day ring: the app's mark, the one big element on Today */
+.dayring { display: flex; align-items: center; gap: 18px; padding: 18px; }
+.dayring-txt { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.dayring-next { font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.15; text-wrap: balance; }
+.dayring-mods { display: flex; gap: 6px; margin: 2px 0 2px; flex-wrap: wrap; }
+.dayring-mod { width: 26px; height: 26px; border-radius: var(--pill); display: grid; place-items: center; background: var(--surface2); color: var(--muted); }
+.dayring-mod svg { width: 14px; height: 14px; stroke-width: 2; }
+.dayring-mod.on { background: var(--accent); color: var(--accent-ink); animation: pop 400ms var(--ease-out) backwards 300ms; }
+.dring { position: relative; flex: none; }
+.dring svg { display: block; overflow: visible; }
+.dring-on { stroke-dasharray: 1; animation: draw 700ms var(--ease-out) backwards; }
+.dring-c { position: absolute; inset: 0; display: grid; place-items: center; }
+.dring-v { font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.dring-v span { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+
+/* Tiny day rings (Stats calendar) */
+.ddot { display: grid; place-items: center; height: 30px; position: relative; }
+.ddot svg { width: min(100%, 24px); height: auto; display: block; }
+.ddot.future { opacity: 0.3; }
+.ddot.full svg { animation: pop 380ms var(--ease-out) backwards 200ms; }
+.ddot.today::after { content: ''; position: absolute; left: 50%; bottom: -3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 2px; background: var(--text); }
 
 .ring-c { text-align: center; line-height: 1.05; }
 .ring-c .v { font-family: var(--font-display); font-size: 17px; font-weight: 700; }
@@ -49,13 +69,8 @@
 /* Stats */
 .big-num { font-family: var(--font-display); font-size: 48px; font-weight: 800; letter-spacing: -0.025em; line-height: 1; margin-top: 4px; }
 .score-line { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
-.ringcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.ringcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px 6px; margin-top: 12px; }
 .ringcal .dow { font-size: 11px; color: var(--muted); text-align: center; font-weight: 600; }
-.ringcal i { aspect-ratio: 1; border-radius: 8px; background: var(--surface2); position: relative; }
-.ringcal i[style] { background: var(--accent); }
-.ringcal i.full { background: var(--accent); animation: pop 380ms var(--ease-out) backwards 200ms; }
-.ringcal i.future { opacity: 0.3; }
-.ringcal i.today::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 2px; background: var(--muted); }
 
 .atrophy { align-items: center; gap: 12px; cursor: default; }
 .atrophy-ic { width: 36px; height: 36px; border-radius: 12px; background: var(--surface2); display: grid; place-items: center; color: var(--muted); flex: none; }
@@ -84,7 +99,20 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mcard:active { transform: none; }
+  .dring-on, .dayring-mod.on, .ddot.full svg { animation: none; }
 }
 
 /* Module setup flows (bdgt/wrk onboarding) render inside the shell: keep their actions clear of the tab bar. */
 .route .onb { padding-bottom: calc(var(--bar-bottom) + 96px); min-height: 100dvh; }
+
+/* Card-side glances */
+.mini-bars { display: block; flex: none; overflow: visible; }
+.week-dots { display: grid; grid-template-columns: repeat(7, 7px); gap: 4px; flex: none; }
+.week-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--surface3); }
+.week-dots i.on { background: var(--accent); animation: pop 380ms var(--ease-out) backwards; }
+.week-dots i.now:not(.on) { background: none; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.week-dots i.later { opacity: 0.35; }
+.ring-mini { font-size: 12px; font-weight: 700; letter-spacing: -0.01em; }
+.score-name { display: inline-flex; align-items: center; gap: 8px; }
+.score-name svg { width: 16px; height: 16px; color: var(--muted); }
+.score-line .pbar { height: 6px; }

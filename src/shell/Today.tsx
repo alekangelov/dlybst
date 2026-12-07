@@ -4,7 +4,7 @@ import { combinedScore, orderCards, ringStreak, scoreWord } from '../core/day';
 import { backupDue, daysSinceBackup } from '../core/backup';
 import type { ModuleId } from '../core/module';
 import { href } from '../core/router';
-import { Ring } from '../ui/charts';
+import { DayRing } from '../ui/DayRing';
 import { Card, Header } from '../ui/kit';
 import type { ShellProps } from './App';
 import { WeeklyInsight } from './Insights';
@@ -25,7 +25,9 @@ export function Today({ s, live, today }: ShellProps) {
       return l?.def.urgency?.(l.m) ?? 0;
     },
   );
-  const todos = live.flatMap((l) => l.def.todo?.(l.m) ?? []);
+  const byModule = live.map((l) => ({ def: l.def, todos: l.def.todo?.(l.m) ?? [] })).filter((x) => x.todos.length);
+  const todos = byModule.flatMap((x) => x.todos);
+  const doneBy = byModule.map((x) => ({ def: x.def, ok: x.todos.every((t) => t.done) }));
   const done = todos.filter((t) => t.done).length;
   const next = todos.find((t) => !t.done);
   const week = combinedScore(live.map((l) => l.def.weekScore?.(l.m)?.score));
@@ -47,25 +49,27 @@ export function Today({ s, live, today }: ShellProps) {
 
       {todos.length > 0 && (
         <Card className="dayring">
-          <Ring value={done / todos.length} size={84} stroke={7} label={`${done} of ${todos.length} done today`}>
-            <div className="ring-c">
-              <div className="v num">
-                {done}/{todos.length}
-              </div>
-              <div className="k">done</div>
+          <DayRing parts={todos.map((t) => t.done)} label={`${done} of ${todos.length} done today`}>
+            <div className="dring-v num">
+              {done}
+              <span>/{todos.length}</span>
             </div>
-          </Ring>
+          </DayRing>
           <div className="grow dayring-txt">
-            <div className="eyebrow">Your day</div>
-            <div className="h2">{done === todos.length ? 'All done' : next?.label}</div>
+            <div className="eyebrow">{done === todos.length ? 'Your day' : 'Next'}</div>
+            <div className="dayring-next">{done === todos.length ? 'All done. Nice.' : next?.label}</div>
+            <div className="dayring-mods" aria-label="By module">
+              {doneBy.map(({ def, ok }) => {
+                const Icon = def.icon;
+                return (
+                  <span key={def.id} className={`dayring-mod${ok ? ' on' : ''}`} title={`${def.name}: ${ok ? 'done' : 'to do'}`}>
+                    <Icon aria-hidden="true" />
+                  </span>
+                );
+              })}
+            </div>
             <div className="small muted">
-              {week !== undefined ? (
-                <>
-                  Week <b className="num">{week}</b> · {scoreWord(week)}
-                </>
-              ) : (
-                'Week score builds as you log'
-              )}
+              {week !== undefined ? <>Week <b className="num">{week}</b> · {scoreWord(week)}</> : 'Week score builds as you log'}
               {streak > 1 && <> · {streak}-day streak</>}
             </div>
           </div>

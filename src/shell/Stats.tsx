@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
-import { addDays, eachDay, weekStart } from '../core/dates';
+import { addDays, eachDay, fmtDay, weekStart } from '../core/dates';
+import { DayDot } from '../ui/DayRing';
 import { combinedScore, fullDays, ringStreak, scoreWord } from '../core/day';
 import type { AppMilestone } from '../core/module';
 import { Card, CountUp, Header, PaceBar, Segmented, Stat } from '../ui/kit';
@@ -44,7 +45,7 @@ function Overview({ s, live, today }: ShellProps) {
         {scores.map(({ l, w }) => (
           <div key={l.def.id} className="score-line">
             <div className="between small">
-              <span>{l.def.name}</span>
+              <span className="score-name"><l.def.icon aria-hidden="true" />{l.def.name}</span>
               <span className="muted num">{w!.score} · {w!.label}</span>
             </div>
             <PaceBar value={w!.score / 100} label={`${l.def.name} week score`} />
@@ -61,10 +62,9 @@ function Overview({ s, live, today }: ShellProps) {
           {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
             <span key={`h${i}`} className="dow">{d}</span>
           ))}
-          {days.map((d) => {
-            const v = s.ringHistory[d];
-            return <i key={d} className={`${d > today ? 'future' : ''}${d === today ? ' today' : ''}${v !== undefined && v >= 1 ? ' full' : ''}`} style={v !== undefined && v < 1 ? { opacity: 0.25 + v * 0.6 } : undefined} />;
-          })}
+          {days.map((d) => (
+            <DayDot key={d} value={d > today ? undefined : s.ringHistory[d]} today={d === today} future={d > today} title={`${fmtDay(d)}${s.ringHistory[d] !== undefined ? ` · ${Math.round(s.ringHistory[d]! * 100)}%` : ''}`} />
+          ))}
         </div>
         <div className="grid3" style={{ marginTop: 14 }}>
           <Stat v={ringStreak(s.ringHistory, today)} k="Streak" />

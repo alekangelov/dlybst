@@ -58,8 +58,8 @@ export const train = defineModule<TrainM>({
   Card({ m: { o, g } }) {
     if (!setUp(o)) return <TodayCard to="life/train" icon={Dumbbell} name="Train" hero="Set up" sub="Units, phase and starting weights" />;
     const ring = (
-      <Ring value={g.week.score / 100} size={52} stroke={6} label={`Week score ${g.week.score}`}>
-        <span className="small num" style={{ fontWeight: 700 }}>{g.week.score}</span>
+      <Ring value={g.week.score / 100} size={46} stroke={5} label={`Week score ${g.week.score}`}>
+        <span className="ring-mini num">{g.week.score}</span>
       </Ring>
     );
     if (o.active) {
@@ -110,7 +110,7 @@ export const train = defineModule<TrainM>({
   metrics: () => [
     { id: 'trained', label: 'training days', fmt: (v) => `${Math.round(Math.abs(v) * 100)}%`, verb: ['trained', 'more often', 'less often'], driver: true, split: () => ['on rest days', 'on training days'] },
     { id: 'kcal', label: 'calories', fmt: (v) => `${Math.round(Math.abs(v))} kcal`, verb: ['ate', 'more', 'less'] },
-    { id: 'sets', label: 'sets', fmt: (v) => `${Math.round(Math.abs(v) * 10) / 10} sets`, verb: ['did', 'more sets', 'fewer sets'] },
+    { id: 'sets', label: 'sets', fmt: (v) => `${Math.round(Math.abs(v) * 10) / 10}`, verb: ['did', 'more sets', 'fewer sets'] },
   ],
   daily({ o }, from, to) {
     const out = new Map<ISODate, Record<string, number>>();

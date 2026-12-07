@@ -66,7 +66,7 @@ export const people = defineModule<PeopleModel>({
       driver: true,
       split: () => ['on days without contact', 'on days with contact'],
     },
-    { id: 'contacts', label: 'contacts', fmt: (v) => `${fmt1(v)} contacts`, verb: ['reached out', 'more', 'less'] },
+    { id: 'contacts', label: 'contacts', fmt: (v) => `${fmt1(Math.abs(v))}`, verb: ['reached out', 'more times a day', 'fewer times a day'] },
   ],
   daily: (m, from, to) => dailyMetrics(m.log, from, to),
 
