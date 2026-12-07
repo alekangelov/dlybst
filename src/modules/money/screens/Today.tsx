@@ -1,4 +1,4 @@
-import { CircleCheck, Hourglass, Repeat, Scale, Settings as Gear } from 'lucide-react';
+import { CircleCheck, Hourglass, Repeat, Scale } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { addDays, DOW_SHORT, dowShort, fmtDay, fmtRelDay, weekStart } from '../domain/dates';
 import { detectRecurring } from '../domain/detect';
@@ -30,12 +30,7 @@ export function Today({ m, g }: { m: Model; g: Gamify }) {
     <div className="screen">
       <Header
         eyebrow={eyebrow}
-        title="Today"
-        right={
-          <a className="icon-btn" href={href('settings')} aria-label="Settings">
-            <Gear />
-          </a>
-        }
+        title="Money"
       />
 
       <Card className="safe">

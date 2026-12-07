@@ -1,4 +1,4 @@
-import { Bike, ChevronRight, Settings, Timer } from 'lucide-react';
+import { Bike, ChevronRight, Timer } from 'lucide-react';
 import { daysBetween, isSameWeek, parseISODate, startOfWeek, toISODate } from '../domain/week';
 import { estMinutes, isFinished, supersetLabels, unitOf } from '../db/derive';
 import { go, href } from '../router';
@@ -18,11 +18,6 @@ const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 const hm = (min: number) => `${Math.floor(min / 60)}:${String(Math.round(min % 60)).padStart(2, '0')}`;
 
-function greeting(d: Date) {
-  const h = d.getHours();
-  return h < 5 ? 'Late one' : h < 12 ? 'Morning' : h < 18 ? 'Afternoon' : 'Evening';
-}
-
 export function Today() {
   const o = useOverview();
   if (!o) return null;
@@ -33,9 +28,8 @@ export function Today() {
       <div className="header">
         <div className="grow">
           <div className="eyebrow">{DAY_FMT.format(o.now)}</div>
-          <h1 className="title">{greeting(o.now)}</h1>
+          <h1 className="title">Train</h1>
         </div>
-        <a className="icon-btn" href={href('settings')} aria-label="Settings"><Settings /></a>
       </div>
 
       <WeekStrip o={o} />

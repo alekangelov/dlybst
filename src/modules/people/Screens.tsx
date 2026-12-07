@@ -12,7 +12,7 @@ import { Stats } from './screens/Stats';
 import './ui/people.css';
 
 const NAV = [
-  { path: '', label: 'Today' },
+  { path: '', label: 'Overview' },
   { path: 'people', label: 'People' },
   { path: 'stats', label: 'Stats' },
 ];

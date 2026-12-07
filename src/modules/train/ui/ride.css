@@ -3,7 +3,7 @@
 .rt {
   display: flex; flex-direction: column; gap: 16px;
   min-height: 100dvh; max-width: 560px; margin: 0 auto;
-  padding: calc(var(--safe-top) + 10px) 16px calc(var(--bar-bottom) + 20px);
+  padding: var(--top) 16px calc(var(--bar-bottom) + 20px);
 }
 .rt-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .rt-top-mid { text-align: center; min-width: 0; }

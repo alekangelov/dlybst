@@ -16,7 +16,7 @@ import { Wishlist } from './screens/Wishlist';
 import './ui/money.css';
 
 const NAV = [
-  { path: '', label: 'Today' },
+  { path: '', label: 'Overview' },
   { path: 'budget', label: 'Budget' },
   { path: 'stats', label: 'Stats' },
   { path: 'wishlist', label: 'Wishlist' },

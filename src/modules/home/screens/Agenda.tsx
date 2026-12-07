@@ -1,5 +1,4 @@
 import { Plus } from 'lucide-react';
-import { longDay } from '../../../core/dates';
 import { Card, Empty, Header } from '../../../ui/kit';
 import { sections, type State } from '../domain/items';
 import type { HomeModel } from '../model';
@@ -19,7 +18,7 @@ export function Agenda({ m }: { m: HomeModel }) {
   );
   return (
     <div className="screen">
-      <Header eyebrow={longDay(m.today)} title={m.counts.due ? `${m.counts.due} due` : 'All done'} right={newBtn} />
+      <Header eyebrow={m.counts.due ? `${m.counts.due} due${m.counts.overdue ? ` · ${m.counts.overdue} overdue` : ''}` : 'All done'} title="Home" right={newBtn} />
       {m.rows.length === 0 ? (
         <Card>
           <Empty

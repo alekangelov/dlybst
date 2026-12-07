@@ -11,7 +11,7 @@ import { Stats } from './screens/Stats';
 import './ui/home.css';
 
 const NAV = [
-  { path: '', label: 'Today' },
+  { path: '', label: 'Overview' },
   { path: 'all', label: 'All' },
   { path: 'stats', label: 'Stats' },
 ];

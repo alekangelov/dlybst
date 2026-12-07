@@ -27,6 +27,8 @@
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Top of every screen. iOS 26 blurs content under the status bar, and in Safari (not installed) the inset is 0 while the bar still overlays: keep a floor. */
+  --top: calc(max(var(--safe-top), 44px) + 16px);
   /* --vp-gap is set from JS: iOS 26 standalone ends the viewport above the home
      indicator but still reports the inset, so it would be counted twice. */
   --bar-bottom: max(calc(var(--safe-bottom) - var(--vp-gap, 0px) - 8px), 10px);
@@ -52,7 +54,7 @@ a { color: inherit; text-decoration: none; }
 /* ---------- layout ---------- */
 .screen {
   display: flex; flex-direction: column; gap: 14px;
-  padding: calc(var(--safe-top) + 14px) 16px calc(var(--bar-bottom) + 96px);
+  padding: var(--top) 16px calc(var(--bar-bottom) + 96px);
   max-width: 560px; margin: 0 auto;
 }
 .stack { display: flex; flex-direction: column; gap: 10px; }
@@ -370,7 +372,7 @@ input[type='date'].input { font-weight: 500; }
 /* ---------- onboarding ---------- */
 .onb {
   min-height: 100dvh; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column;
-  padding: calc(var(--safe-top) + 10px) 16px calc(var(--bar-bottom) + 12px);
+  padding: var(--top) 16px calc(var(--bar-bottom) + 12px);
 }
 .onb-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .onb-dots { display: flex; gap: 6px; }

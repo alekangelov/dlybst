@@ -9,7 +9,7 @@ import { Settings } from './screens/Settings';
 import './ui/journal.css';
 
 const NAV = [
-  { path: '', label: 'Today' },
+  { path: '', label: 'Overview' },
   { path: 'entries', label: 'Entries' },
   { path: 'mood', label: 'Mood' },
   { path: 'settings', label: 'Settings' },

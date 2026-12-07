@@ -12,8 +12,8 @@ import { Train } from './screens/Train';
 import type { TrainM } from './index';
 
 const NAV = [
-  { path: '', label: 'Today' },
-  { path: 'train', label: 'Train' },
+  { path: '', label: 'Overview' },
+  { path: 'train', label: 'Workout' },
   { path: 'progress', label: 'Stats' },
   { path: 'log', label: 'Log' },
   { path: 'settings', label: 'Settings' },

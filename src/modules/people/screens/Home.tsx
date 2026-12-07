@@ -21,8 +21,8 @@ export function Home({ m }: { m: PeopleModel }) {
   return (
     <div className="screen">
       <Header
-        eyebrow="People"
-        title={n ? `${n} to reach out to` : 'All caught up'}
+        eyebrow={n ? `${n} to reach out to` : 'All caught up'}
+        title="People"
         right={<button type="button" className="icon-btn" aria-label="Add person" onClick={() => go('new')}><Plus /></button>}
       />
 

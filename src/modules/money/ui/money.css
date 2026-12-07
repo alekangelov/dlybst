@@ -210,7 +210,7 @@
 .list-row, .tx, .bud { border-radius: 0; }
 
 /* Add: keypad and Save fit above the tab bar on a 6.1" phone without scrolling. */
-.screen.add-screen { gap: 10px; padding-top: calc(var(--safe-top) + 8px); }
+.screen.add-screen { gap: 10px; padding-top: var(--top); }
 .add-screen .add-amount { min-height: 60px; padding-top: 0; }
 .add-screen .add-num { font-size: 48px; }
 .add-screen .cat-pick { min-height: 56px; padding: 6px 2px; gap: 4px; }

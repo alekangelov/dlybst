@@ -10,7 +10,7 @@ import { Stats } from './screens/Stats';
 import './ui/sleep.css';
 
 const NAV = [
-  { path: '', label: 'Today' },
+  { path: '', label: 'Overview' },
   { path: 'history', label: 'History' },
   { path: 'stats', label: 'Stats' },
   { path: 'settings', label: 'Settings' },
