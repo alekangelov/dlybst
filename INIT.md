@@ -1,4 +1,4 @@
-# dly: kickoff brief
+# dlybst: kickoff brief
 
 > One app for the whole day: money, training, sleep, people, home, journal. Built from **bdgt** (`../bdgt`) and **wrk** (`../wrk`), which it replaces. Same stack, same design language (`docs/DESIGN.md`, Iron · Mono), same workflow.
 
@@ -7,7 +7,7 @@
 - One install, one backup, one Today, one streak system, one design kit instead of copies.
 
 ## Non-negotiables (from bdgt/wrk)
-- PWA on GitHub Pages, offline-first, installable. Base path `/dly/`. Hash router.
+- PWA on GitHub Pages, offline-first, installable. Base path `/dlybst/`. Hash router.
 - All data on device (Dexie). No accounts, no backend, no analytics. JSON backup/restore + backup reminder.
 - Design: `docs/DESIGN.md` exactly. Lessons: `--vp-gap` iOS 26 fix, `100dvh`, inputs ≥ 17px, 44px targets, `animation-fill-mode: backwards` near fixed elements, **bars animate scale only (size with insets, never inline transform)**, buttons never wrap, amounts use `whole: 'auto'` in tight spots, test in **WebKit at 393×852** (iPhone 14 Pro), not only Chromium.
 - Logic in pure, tested functions; screens never compute domain logic inline. Money in integer cents.
@@ -59,7 +59,7 @@ interface Module {
 ```
 Screens load per module with `import()` (lazy): only Today cards and Add forms are in the main bundle.
 
-**DB:** one Dexie database `dly`, tables namespaced per module (`money_transactions`, `train_workouts`, …), shared `settings` (enabled modules, card order, day-ring history, celebrated milestones, lastBackupAt). Schema version bumps when modules add tables.
+**DB:** one Dexie database `dlybst`, tables namespaced per module (`money_transactions`, `train_workouts`, …), shared `settings` (enabled modules, card order, day-ring history, celebrated milestones, lastBackupAt). Schema version bumps when modules add tables.
 
 ## Modules
 **money** = bdgt as is (safe to spend, budgets + rollover, recurring, detective, wishlist, afford, CSV import, goals, net worth, heatmap, no-spend). Card: safe-to-spend + spent today. Todo: spend logged or no-spend.
@@ -79,10 +79,10 @@ Pure functions over each module's `daily()` metrics: for each pair (e.g. sleep h
 
 ## Migration
 - Settings → Data → **Import wrk backup** / **Import bdgt backup**: maps their tables into `train_*` / `money_*`, keeps ids, merges settings. Idempotent (re-import replaces that module's data after confirm).
-- wrk and bdgt stay live until dly has their full feature set; then their READMEs point here.
+- wrk and bdgt stay live until dlybst has their full feature set; then their READMEs point here.
 
 ## Build order
-1. Scaffold `dly` from bdgt (config, kit, charts, PWA, Pages workflow), restructure into core/ui/shell, module contract, lazy routes, combined Today/Add/Life/Stats shells, WebKit check script (`scripts/iphone-check.mjs`).
+1. Scaffold `dlybst` from bdgt (config, kit, charts, PWA, Pages workflow), restructure into core/ui/shell, module contract, lazy routes, combined Today/Add/Life/Stats shells, WebKit check script (`scripts/iphone-check.mjs`).
 2. **money** module: move bdgt code under `modules/money`, adapt to contract; bdgt backup import. All bdgt tests pass.
 3. **train** module: port wrk (domain + db + screens), adapt to contract and shared kit; wrk backup import. All wrk tests pass.
 4. Day ring + combined week score + unified Trophies.
@@ -92,6 +92,5 @@ Pure functions over each module's `daily()` metrics: for each pair (e.g. sleep h
 11. QA in WebKit at 393×852 and 375×667, README showcase.
 
 ## Open questions
-- Name: `dly` (placeholder; rename before the repo exists).
 - Day ring: equal weight per module, or let the user weight them?
-- Should dly also replace the wrk/bdgt URLs (redirect) once complete, or leave them running?
+- Should dlybst also replace the wrk/bdgt URLs (redirect) once complete, or leave them running?
