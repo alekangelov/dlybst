@@ -28,6 +28,12 @@ export interface AppSettings {
   defaultAccountId?: string;
   /** Wishlist cool-off. */
   coolOffHours: number;
+  /** Currency pot shown in Overview/Budget/Stats/History (undefined = main). */
+  pot?: string;
+  /** Manual exchange rates for the approximate combined net worth: units of that currency per 1 main. */
+  rates?: Record<string, number>;
+  /** In-memory only, set on a pot's slice: the main currency (settings.currency is the pot's). */
+  mainCurrency?: string;
 }
 
 export type BdgtDB = Dexie & {

@@ -23,7 +23,7 @@ It replaces [bdgt](../bdgt) (money) and [wrk](../wrk) (training). As one app, th
 
 | | |
 |---|---|
-| **Money** (bdgt) | Safe to spend today, budgets with rollover, recurring bills, subscription detective, wishlist with a cooling-off period, "Can I afford it?", CSV import, goals, net worth, spending heatmap, no-spend days. |
+| **Money** (bdgt) | Safe to spend today, budgets with rollover, recurring bills, subscription detective, wishlist with a cooling-off period, "Can I afford it?", CSV import, goals, spending heatmap, no-spend days. Accounts in **several currencies**, each its own pot (own safe to spend, budgets, stats; no conversion, optional manual rates for a rough total). **Net worth** across cash, savings, investments, **real estate, land, vehicles** and loans/mortgages, valued by dated snapshots. |
 | **Train** (wrk) | Lifting queue with progression, RIR, PRs, rest timer, interval ride timer, rides, adaptive TDEE, weight trend, goals. |
 | **Sleep** | Bed and wake in two taps (or one "Woke up" tap), rolling 14-day sleep debt, rhythm consistency, tonight's target bedtime, social jetlag. |
 | **People** | How often you want to be in touch with each person, an overdue queue with one-tap call/text/met, birthday reminders 7 days ahead, gift ideas. |

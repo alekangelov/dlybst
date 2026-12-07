@@ -7,14 +7,22 @@ import { importData, parseBackup } from './db/backup';
 import { isLogged } from './domain/habits';
 import { Money } from './domain/money';
 import { computeGamify, type Gamify } from './screens/gamify';
-import { type Model, useModel } from './screens/model';
+import { buildModel, type Model, useData, useToday } from './screens/model';
+import { potCurrencies, potSlice } from './domain/pots';
 import { db, repo } from './store';
 import { Amount } from './ui/kit';
 import './ui/money.css';
 
 export interface MoneyM {
+  /** Main-currency pot: Today card, day ring, week score, trophies, insights. */
   m: Model;
   g: Gamify;
+  /** Every currency pot, main first. One entry when everything is in the main currency. */
+  pots: { currency: string; m: Model }[];
+  /** The pot picked in the module (Overview, Budget, Stats, History). */
+  view: Model;
+  /** All accounts in every currency (Settings, Add, editing a transaction). */
+  full: Model;
 }
 
 const Screens = lazy(() => import('./Screens'));
@@ -22,14 +30,26 @@ const Stats = lazy(() => import('./StatsSection'));
 const AddExpense = lazy(() => import('./AddForm'));
 
 function useMoney(): MoneyM | undefined {
-  const m = useModel();
+  const d = useData();
+  const today = useToday();
+  const built = useMemo(() => {
+    if (!d) return undefined;
+    const main = d.settings.currency;
+    const currencies = potCurrencies(d.accounts, main);
+    const full = buildModel(d, today);
+    // One currency (the usual case): the full model is the main pot.
+    const pots = currencies.length === 1 ? [{ currency: main, m: full }] : currencies.map((c) => ({ currency: c, m: buildModel(potSlice(d, c), today) }));
+    const view = pots.find((p) => p.currency === d.settings.pot)?.m ?? pots[0]!.m;
+    return { m: pots[0]!.m, pots, view, full };
+  }, [d, today]);
+  const m = built?.m;
   const g = useMemo(() => (m ? computeGamify(m) : undefined), [m]);
   // A new day while the app stays open: post what came due.
-  const today = m?.today;
+  const loaded = !!d;
   useEffect(() => {
-    if (today) void repo.runAutoPost(today).catch(() => 0);
-  }, [today]);
-  return m && g ? { m, g } : undefined;
+    if (loaded) void repo.runAutoPost(today).catch(() => 0);
+  }, [loaded, today]);
+  return built && g ? { ...built, g } : undefined;
 }
 
 const setUp = ({ m }: MoneyM) => m.settings.onboarded;
@@ -43,7 +63,7 @@ export const money = defineModule<MoneyM>({
   useModel: useMoney,
   needsSetup: (x) => !setUp(x),
 
-  Card({ m: { m } }) {
+  Card({ m: { m, pots } }) {
     const s = m.safe;
     if (!m.settings.onboarded) return <TodayCard to="life/money" icon={Wallet} name="Money" hero="Set up" sub="Payday, accounts and budget in two minutes" />;
     const logged = isLogged(m.facts, m.today);
@@ -60,11 +80,11 @@ export const money = defineModule<MoneyM>({
           </>
         }
         sub={
-          s.spentToday > 0
+          `${s.spentToday > 0
             ? `Spent ${Money.format(s.spentToday, m.currency, { whole: 'auto' })} today`
             : m.facts.noSpend.has(m.today)
               ? 'No-spend day'
-              : 'Nothing spent yet today'
+              : 'Nothing spent yet today'}${pots.slice(1).map((p) => ` · ${Money.format(p.m.safe.today, p.currency, { whole: 'auto' })} safe`).join('')}`
         }
       />
     );

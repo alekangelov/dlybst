@@ -3,6 +3,7 @@ import { applyRules, importHash, type ImportRow } from '../domain/csv';
 import { addDays, daysInMonth, type ISODate, toISO } from '../domain/dates';
 import type { Suggestion } from '../domain/detect';
 import { normPayee, VALUED_KINDS } from '../domain/ledger';
+import { potBudgetId } from '../domain/pots';
 import type { Cents } from '../domain/money';
 import { autoPostDue, nextAfter, txFor } from '../domain/recurring';
 import type { Account, Category, Goal, QuickPayee, Recurring, Snapshot, Transaction } from '../domain/types';
@@ -107,10 +108,34 @@ export function makeRepo(db: BdgtDB) {
   // ---------- budgets ----------
 
   /** Per-period override; `undefined` removes it so the category default applies. */
-  async function setBudget(period: ISODate, categoryId: string, limit: Cents | undefined): Promise<void> {
-    const id = budgetId(period, categoryId);
+  /** Period override. `currency`/`main` select a currency pot (default: main). */
+  async function setBudget(period: ISODate, categoryId: string, limit: Cents | undefined, currency?: string, main?: string): Promise<void> {
+    const foreign = currency !== undefined && main !== undefined && currency !== main;
+    const id = foreign ? potBudgetId(currency, main, period, categoryId) : budgetId(period, categoryId);
     if (limit === undefined) await db.budgets.delete(id);
-    else await db.budgets.put({ id, period, categoryId, limit });
+    else await db.budgets.put({ id, period, categoryId, limit, ...(foreign ? { currency } : {}) });
+  }
+
+  /** Default monthly limit of a category in one pot, without touching the other pots' limits. */
+  async function setDefaultLimit(categoryId: string, limit: Cents | undefined, currency: string, main: string): Promise<void> {
+    await db.transaction('rw', db.categories, async () => {
+      const c = await db.categories.get(categoryId);
+      if (!c) return;
+      if (currency === main) {
+        const { limit: _old, ...rest } = c;
+        await db.categories.put(limit ? { ...rest, limit } : rest);
+      } else {
+        const by = { ...(c.limitsBy ?? {}) };
+        if (limit) by[currency] = limit;
+        else delete by[currency];
+        await db.categories.put({ ...c, limitsBy: by });
+      }
+    });
+  }
+
+  /** Changes only the given fields (safe from a pot's view, whose categories carry that pot's limit). */
+  async function patchCategory(id: string, patch: Partial<Omit<Category, 'id' | 'limit' | 'limitsBy'>>): Promise<void> {
+    await db.categories.update(id, patch);
   }
 
   // ---------- categories & accounts ----------
@@ -347,6 +372,8 @@ export function makeRepo(db: BdgtDB) {
     deleteTransaction,
     restore,
     setBudget,
+    setDefaultLimit,
+    patchCategory,
     saveCategory,
     saveAccount,
     setBalance,

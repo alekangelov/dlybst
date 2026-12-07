@@ -9,7 +9,7 @@ import './ui/money.css';
 export default function AddExpense({ m, onDone }: AddProps & { m: MoneyM }) {
   return (
     <BaseContext.Provider value={base}>
-      <Add m={m.m} onDone={onDone} />
+      <Add m={m.full} onDone={onDone} />
     </BaseContext.Provider>
   );
 }

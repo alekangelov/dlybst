@@ -1,3 +1,4 @@
+import { accCurrency } from '../domain/pots';
 import { ChevronDown, Star, Trash2 } from 'lucide-react';
 import { Money } from '../domain/money';
 import type { Transaction } from '../domain/types';
@@ -40,7 +41,7 @@ export function TxEdit({ m, id }: { m: Model; id: string }) {
             <span className="grow">Amount</span>
             <span className="s-num">
               <MoneyInput value={Math.abs(t.amount)} label="Amount" onCommit={(v) => v && upd({ amount: v * sign })} />
-              <span className="s-unit">{Money.symbol(m.currency)}</span>
+              <span className="s-unit">{Money.symbol(accCurrency(m.accIndex.get(t.accountId) ?? {}, m.currency))}</span>
             </span>
           </div>
           {!isXfer && (

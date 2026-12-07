@@ -2,6 +2,8 @@ import {
   Archive, ArrowRightLeft, Banknote, CalendarClock, ChevronRight, Database, Download, FileUp, Hourglass, Landmark, ListFilter, Plus, Repeat,
   RotateCcw, Smartphone, Sparkles, Star, Tags, Target, Trash2, Upload, Wallet,
 } from 'lucide-react';
+import { Coins } from 'lucide-react';
+import { accCurrency, potCurrencies } from '../domain/pots';
 import { type ReactNode, useRef, useState } from 'react';
 import { transactionsCsv } from '../db/csvExport';
 import { exportBackupFile } from '../db/exportFile';
@@ -50,6 +52,7 @@ export function Settings({ m, path }: { m: Model; path: string[] }) {
     case 'rules': return <Rules m={m} />;
     case 'general': return <General m={m} />;
     case 'shortcuts': return <Shortcuts />;
+    case 'currencies': return <Currencies m={m} />;
     default: return <Home m={m} />;
   }
 }
@@ -82,6 +85,7 @@ function Home({ m }: { m: Model }) {
       <section className="s-group">
         <div className="card flush">
           <IRow to="settings/general" icon={<CalendarClock />} label="Payday & income" value={`${m.currency} · ${ordinal(m.startDay)}`} />
+          <IRow to="settings/currencies" icon={<Coins />} label="Currencies" value={potCurrencies(m.accounts, m.currency).join(' · ')} />
           <IRow to="settings/quick" icon={<Star />} label="Quick payees" value={m.quickPayees.length} />
           <IRow to="settings/rules" icon={<ListFilter />} label="Category rules" value={m.rules.length} />
           <IRow to="wishlist" icon={<Hourglass />} label="Wishlist" value={m.wishes.filter((w) => w.status === 'waiting').length} />
@@ -178,13 +182,16 @@ function Accounts({ m }: { m: Model }) {
                 {a.name}
                 <div className="s-sub">{KINDS.find((k) => k.value === a.kind)?.label}{m.settings.defaultAccountId === a.id ? ' · default' : ''}</div>
               </span>
-              <b className="num"><Amount c={m.balances.get(a.id) ?? 0} currency={m.currency} /></b>
+              <b className="num"><Amount c={m.balances.get(a.id) ?? 0} currency={accCurrency(a, m.currency)} /></b>
               <ChevronRight className="chev" />
             </a>
           ))}
           <a className="list-row s-add" href={href('settings/accounts/new')}><Plus size={20} /> New account</a>
         </div>
-        <div className="s-foot">Net worth <Amount c={m.netWorth.net} currency={m.currency} className="plain" />. Investments and loans: update the balance now and then; it’s a snapshot, not a transaction.</div>
+        <div className="s-foot">
+          {potCurrencies(m.accounts, m.currency).length === 1 ? <>Net worth <Amount c={m.netWorth.net} currency={m.currency} className="plain" />. </> : 'Each currency has its own net worth in Stats. '}
+          Investments, loans, real estate, land and vehicles: update the value now and then; it’s a dated valuation, not a transaction.
+        </div>
       </section>
       {list(true).length > 0 && (
         <section className="s-group">
@@ -200,7 +207,7 @@ function Accounts({ m }: { m: Model }) {
 
 function AccountEdit({ m, id }: { m: Model; id: string }) {
   const isNew = id === 'new';
-  const [draft, setDraft] = useState<{ name: string; kind: AccountKind; balance: Cents | undefined }>({ name: '', kind: 'checking', balance: undefined });
+  const [draft, setDraft] = useState<{ name: string; kind: AccountKind; balance: Cents | undefined; currency: string }>({ name: '', kind: 'checking', balance: undefined, currency: m.currency });
   const a = m.accIndex.get(id);
   if (isNew) {
     return (
@@ -210,7 +217,8 @@ function AccountEdit({ m, id }: { m: Model; id: string }) {
           <div className="card flush">
             <div className="list-row s-row"><span className="grow">Name</span><span className="s-text"><input className="input text" value={draft.name} placeholder="Current" aria-label="Name" onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></span></div>
             <Picker label="Type" value={draft.kind} onChange={(v) => setDraft({ ...draft, kind: v as AccountKind })} options={KINDS} />
-            <div className="list-row s-row"><span className="grow">Balance today<div className="s-sub">{draft.kind === 'loan' || draft.kind === 'credit' ? 'What you owe' : 'What’s in it now'}</div></span><span className="s-num"><MoneyInput value={draft.balance} label="Balance" placeholder="0" onCommit={(v) => setDraft({ ...draft, balance: v })} /><span className="s-unit">{Money.symbol(m.currency)}</span></span></div>
+            <Picker label="Currency" sub={draft.currency === m.currency ? 'Main currency' : 'Its own pot: own safe to spend and budgets'} value={draft.currency} onChange={(v) => setDraft({ ...draft, currency: v })} options={CURRENCY_OPTIONS} />
+            <div className="list-row s-row"><span className="grow">{HOLDING_KINDS.includes(draft.kind) ? 'Value today' : 'Balance today'}<div className="s-sub">{draft.kind === 'loan' || draft.kind === 'credit' ? 'What you owe' : HOLDING_KINDS.includes(draft.kind) ? 'What it’s worth now' : 'What’s in it now'}</div></span><span className="s-num"><MoneyInput value={draft.balance} label="Balance" placeholder="0" onCommit={(v) => setDraft({ ...draft, balance: v })} /><span className="s-unit">{Money.symbol(draft.currency)}</span></span></div>
           </div>
         </section>
         <button
@@ -220,7 +228,7 @@ function AccountEdit({ m, id }: { m: Model; id: string }) {
           onClick={async () => {
             const owed = draft.kind === 'loan' || draft.kind === 'credit';
             const bal = Math.abs(draft.balance ?? 0) * (owed ? -1 : 1);
-            await repo.saveAccount({ name: draft.name.trim(), kind: draft.kind, openingBalance: bal, openedOn: m.today, archived: false });
+            await repo.saveAccount({ name: draft.name.trim(), kind: draft.kind, openingBalance: bal, openedOn: m.today, archived: false, ...(draft.currency !== m.currency ? { currency: draft.currency } : {}) });
             go('settings/accounts');
           }}
         >
@@ -232,6 +240,7 @@ function AccountEdit({ m, id }: { m: Model; id: string }) {
   if (!a) return <NotFound back="settings/accounts" />;
   const bal = m.balances.get(a.id) ?? 0;
   const owed = a.kind === 'loan' || a.kind === 'credit';
+  const cur = accCurrency(a, m.currency);
   return (
     <div className="screen">
       <Header backTo="settings/accounts" backLabel="Accounts" eyebrow={KINDS.find((k) => k.value === a.kind)?.label} title={a.name} />
@@ -239,9 +248,10 @@ function AccountEdit({ m, id }: { m: Model; id: string }) {
         <div className="card flush">
           <div className="list-row s-row"><span className="grow">Name</span><span className="s-text"><TextInput value={a.name} label="Name" onCommit={(v) => repo.saveAccount({ ...a, name: v })} /></span></div>
           <Picker label="Type" value={a.kind} onChange={(v) => repo.saveAccount({ ...a, kind: v as AccountKind })} options={KINDS} />
+          <Picker label="Currency" sub="Changing it relabels the amounts; nothing is converted" value={cur} onChange={(v) => { const { currency: _c, ...rest } = a; void repo.saveAccount(v === m.currency ? rest : { ...rest, currency: v }); }} options={CURRENCY_OPTIONS} />
           <div className="list-row s-row">
             <span className="grow">{HOLDING_KINDS.includes(a.kind) ? 'Value now' : 'Balance now'}<div className="s-sub">{VALUED_KINDS.includes(a.kind) ? 'Saved as a dated valuation' : 'Adds an adjustment if it differs'}</div></span>
-            <span className="s-num"><MoneyInput value={owed ? -bal : bal} label="Balance now" onCommit={(v) => v !== undefined && repo.setBalance(a, bal, owed ? -Math.abs(v) : v).then(() => toast('Balance updated'))} /><span className="s-unit">{Money.symbol(m.currency)}</span></span>
+            <span className="s-num"><MoneyInput value={owed ? -bal : bal} label="Balance now" onCommit={(v) => v !== undefined && repo.setBalance(a, bal, owed ? -Math.abs(v) : v).then(() => toast('Balance updated'))} /><span className="s-unit">{Money.symbol(cur)}</span></span>
           </div>
           <div className="list-row s-row"><span className="grow">Default for new entries</span><Toggle checked={m.settings.defaultAccountId === a.id} label="Default account" onChange={(v) => repo.updateSettings({ defaultAccountId: v ? a.id : undefined })} /></div>
           <div className="list-row s-row"><span className="grow">Archived<div className="s-sub">Hidden from pickers and net worth</div></span><Toggle checked={a.archived} label="Archived" onChange={(v) => repo.saveAccount({ ...a, archived: v })} /></div>
@@ -251,9 +261,9 @@ function AccountEdit({ m, id }: { m: Model; id: string }) {
         <div className="eyebrow s-cap">Balance history</div>
         <div className="card flush">
           {m.snapshots.filter((s) => s.accountId === a.id).sort((x, y) => (x.date < y.date ? 1 : -1)).slice(0, 12).map((s) => (
-            <div key={s.id} className="list-row s-row"><span className="grow">{fmtDay(s.date)}</span><span className="num"><Amount c={s.balance} currency={m.currency} /></span><button type="button" className="icon-btn plain s-del" aria-label="Delete snapshot" onClick={() => db.snapshots.delete(s.id)}><Trash2 /></button></div>
+            <div key={s.id} className="list-row s-row"><span className="grow">{fmtDay(s.date)}</span><span className="num"><Amount c={s.balance} currency={cur} /></span><button type="button" className="icon-btn plain s-del" aria-label="Delete snapshot" onClick={() => db.snapshots.delete(s.id)}><Trash2 /></button></div>
           ))}
-          <div className="list-row s-row"><span className="grow muted">Opened {a.openedOn ? fmtDay(a.openedOn) : ''}</span><span className="num muted"><Amount c={a.openingBalance} currency={m.currency} /></span></div>
+          <div className="list-row s-row"><span className="grow muted">Opened {a.openedOn ? fmtDay(a.openedOn) : ''}</span><span className="num muted"><Amount c={a.openingBalance} currency={cur} /></span></div>
         </div>
       </section>
     </div>
@@ -271,7 +281,7 @@ function Categories({ m }: { m: Model }) {
         const total = cats.reduce((s, c) => s + (c.limit ?? 0), 0);
         return (
           <section key={g.value} className="s-group">
-            <div className="eyebrow s-cap">{g.label}{g.value !== 'income' && total ? ` · ${Money.format(total, m.currency, { whole: true })}/mo` : ''}</div>
+            <div className="eyebrow s-cap">{g.label}{g.value !== 'income' && total ? ` · ${Money.format(total, m.currency, { whole: true })}/mo` : ''}{potCurrencies(m.accounts, m.currency).length > 1 ? ` · ${m.currency}` : ''}</div>
             <div className="card flush">
               {cats.map((c) => (
                 <div key={c.id} className="list-row s-row">
@@ -359,7 +369,7 @@ function RecurringList({ m }: { m: Model }) {
                 <span className={r.active ? '' : 'muted'}>{r.name}</span>
                 <div className="s-sub">{r.active ? `${r.cadence} · next ${fmtDay(r.nextDate)}${r.autoPost ? ' · auto' : ''}` : 'paused'}</div>
               </span>
-              <b className="num"><Amount c={r.amount} currency={m.currency} sign={r.amount > 0} /></b>
+              <b className="num"><Amount c={r.amount} currency={accCurrency(m.accIndex.get(r.accountId) ?? {}, m.currency)} sign={r.amount > 0} /></b>
               <ChevronRight className="chev" />
             </a>
           )) : <div className="s-pad"><Empty title="No bills yet" text="Rent, phone, subscriptions, salary." /></div>}
@@ -393,7 +403,7 @@ function RecurringEdit({ m, id }: { m: Model; id: string }) {
             void set({ amount: Math.abs(r.amount) * d, categoryId: undefined });
           }} options={[{ value: 'out', label: 'Bill' }, { value: 'in', label: 'Income' }]} /></div>
           <div className="list-row s-row"><span className="grow">Name</span><span className="s-text">{isNew ? <input className="input text" value={draft.name} aria-label="Name" placeholder="Netflix" onChange={(e) => set({ name: e.target.value })} /> : <TextInput value={r.name} label="Name" onCommit={(v) => set({ name: v })} />}</span></div>
-          <div className="list-row s-row"><span className="grow">Amount</span><span className="s-num"><MoneyInput value={Math.abs(r.amount) || undefined} label="Amount" placeholder="0" onCommit={(v) => set({ amount: Math.abs(v ?? 0) * sign })} /><span className="s-unit">{Money.symbol(m.currency)}</span></span></div>
+          <div className="list-row s-row"><span className="grow">Amount</span><span className="s-num"><MoneyInput value={Math.abs(r.amount) || undefined} label="Amount" placeholder="0" onCommit={(v) => set({ amount: Math.abs(v ?? 0) * sign })} /><span className="s-unit">{Money.symbol(accCurrency(m.accIndex.get(r.accountId) ?? {}, m.currency))}</span></span></div>
           <Picker label="Repeats" value={r.cadence} onChange={(v) => set({ cadence: v as Cadence })} options={[{ value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly' }]} />
           <div className="list-row s-row"><span className="grow">Next date</span><input className="input s-date" type="date" aria-label="Next date" value={r.nextDate} onChange={(e) => e.target.value && set({ nextDate: e.target.value as ISODate, anchorDay: Number(e.target.value.slice(8)) })} /></div>
           <Picker label="Account" value={r.accountId} onChange={(v) => set({ accountId: v })} options={m.moneyAccounts.map((a) => ({ value: a.id, label: a.name }))} />
@@ -517,7 +527,7 @@ function QuickPayees({ m }: { m: Model }) {
             <div key={q.id} className="list-row s-row">
               {q.categoryId && <CatBadge icon={m.catIndex.get(q.categoryId)?.icon} size="sm" />}
               <span className="grow">{q.payee}<div className="s-sub">{m.catIndex.get(q.categoryId ?? '')?.name ?? 'No category'}</div></span>
-              <b className="num"><Amount c={-q.amount} currency={m.currency} /></b>
+              <b className="num"><Amount c={-q.amount} currency={accCurrency(m.accIndex.get(q.accountId ?? '') ?? {}, m.currency)} /></b>
               <button type="button" className="icon-btn plain s-del" aria-label={`Delete ${q.payee}`} onClick={() => db.quickPayees.delete(q.id)}><Trash2 /></button>
             </div>
           )) : <div className="s-pad"><Empty title="None yet" text="One tap on Add logs them. Also: open any expense and tap Save as quick payee." /></div>}
@@ -608,6 +618,59 @@ function NotFound({ back }: { back: string }) {
     <div className="screen">
       <Header backTo={back} title="Not found" />
       <Landmark className="muted" />
+    </div>
+  );
+}
+
+// ---------------- currencies ----------------
+
+const CURRENCY_OPTIONS = CURRENCIES.map((c) => ({ value: c, label: `${c} ${Money.symbol(c)}`.trim() }));
+
+/** Currencies in use and the manual rates behind the approximate combined net worth. */
+function Currencies({ m }: { m: Model }) {
+  const pots = potCurrencies(m.accounts, m.currency);
+  const others = pots.filter((c) => c !== m.currency);
+  const rates = m.settings.rates ?? {};
+  return (
+    <div className="screen">
+      <Header backTo="settings" backLabel="Settings" title="Currencies" />
+      <section className="s-group">
+        <div className="card flush">
+          <div className="list-row s-row"><span className="grow">Main currency<div className="s-sub">Change it in Payday &amp; income</div></span><span className="num">{m.currency}</span></div>
+        </div>
+        <div className="s-foot">Give an account another currency (Accounts → the account → Currency) and it becomes its own pot: its own safe to spend, budgets, stats and net worth. Nothing is converted.</div>
+      </section>
+      {others.length > 0 ? (
+        <section className="s-group">
+          <div className="eyebrow s-cap">Rates for a rough total</div>
+          <div className="card flush">
+            {others.map((c) => (
+              <div key={c} className="list-row s-row">
+                <span className="grow">1 {m.currency} =</span>
+                <span className="s-num">
+                  <NumInput
+                    value={rates[c]}
+                    decimal
+                    center
+                    label={`${c} per ${m.currency}`}
+                    placeholder="—"
+                    onCommit={(v) => {
+                      const next = { ...rates };
+                      if (v && v > 0) next[c] = v;
+                      else delete next[c];
+                      void repo.updateSettings({ rates: next });
+                    }}
+                  />
+                  <span className="s-unit">{c}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="s-foot">Typed by you, never fetched. Used only for the “≈ all currencies” line under net worth.</div>
+        </section>
+      ) : (
+        <div className="card empty">Everything is in {m.currency}.</div>
+      )}
     </div>
   );
 }

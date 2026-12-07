@@ -26,6 +26,8 @@ export interface Category {
   group: CategoryGroup;
   /** Default monthly limit; per-period overrides live in Budget. */
   limit?: Cents;
+  /** Default monthly limits in other currency pots, by currency code (the main pot uses `limit`). */
+  limitsBy?: Record<string, Cents>;
   /** Unused budget (or overspend) carries into the next period. */
   rollover?: boolean;
   archived: boolean;
@@ -55,6 +57,8 @@ export interface Budget {
   period: ISODate;
   categoryId: string;
   limit: Cents;
+  /** Currency pot of this override. Undefined = main. Non-main ids are `${currency}|${period}:${categoryId}`. */
+  currency?: string;
 }
 
 export interface Recurring {

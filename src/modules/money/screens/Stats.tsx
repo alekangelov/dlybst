@@ -5,6 +5,7 @@ import { detectRecurring } from '../domain/detect';
 import { heatGrid } from '../domain/habits';
 import { Heatmap as HeatGrid } from '../../../ui/Heatmap';
 import { netWorthBreakdown, WORTH_LABEL } from '../domain/ledger';
+import { approxTotal } from '../domain/pots';
 import { history, movers, netWorthSeries, spendByWeekday, subscriptions, summarize } from '../domain/insights';
 import { inRange, spendByCategory } from '../domain/ledger';
 import type { Milestone, MilestoneGroup } from '../domain/milestones';
@@ -20,7 +21,9 @@ import type { Model } from './model';
 
 type Tab = 'overview' | 'categories' | 'recurring' | 'trophies';
 
-export function Stats({ m, g, path }: { m: Model; g: Gamify; path: string[] }) {
+type Pots = { currency: string; m: Model }[];
+
+export function Stats({ m, g, path, pots = [] }: { m: Model; g: Gamify; path: string[]; pots?: Pots }) {
   const tab = (['categories', 'recurring', 'trophies'].includes(path[0] ?? '') ? path[0] : 'overview') as Tab;
   return (
     <div className="screen">
@@ -36,7 +39,7 @@ export function Stats({ m, g, path }: { m: Model; g: Gamify; path: string[] }) {
           { value: 'trophies', label: 'Trophies' },
         ]}
       />
-      {tab === 'overview' && <Overview m={m} />}
+      {tab === 'overview' && <Overview m={m} pots={pots} />}
       {tab === 'categories' && <Categories m={m} />}
       {tab === 'recurring' && <RecurringTab m={m} />}
       {tab === 'trophies' && <Trophies g={g} />}
@@ -48,7 +51,7 @@ const fmtC = (m: Model) => (v: number) => Money.format(v, m.currency, { whole: '
 /** Axis labels: no symbol, they must fit in 36px. */
 const fmtAxis = (m: Model) => (v: number) => Money.format(v, m.currency, { whole: 'always', compact: true, bare: true });
 
-function Overview({ m }: { m: Model }) {
+function Overview({ m, pots }: { m: Model; pots: Pots }) {
   const hist = useMemo(() => history(m.transactions, m.catIndex, m.period, m.startDay, 6), [m.transactions, m.catIndex, m.period, m.startDay]);
   const last = hist.at(-2);
   const prev = hist.at(-3);
@@ -112,6 +115,7 @@ function Overview({ m }: { m: Model }) {
           <Stat v={<Amount c={-nwNow.debts} currency={m.currency} whole="auto" />} k="Debts" />
         </div>
         <WorthBreakdown m={m} />
+        {pots.length > 1 && <ApproxTotal pots={pots} />}
         <a className="btn ghost sm" style={{ marginTop: 6, paddingLeft: 0 }} href={href('settings/accounts')}>Accounts and balances</a>
       </Card>
 
@@ -372,6 +376,24 @@ function WorthBreakdown({ m }: { m: Model }) {
           <PaceBar value={Math.abs(r.value) / max} label={WORTH_LABEL[r.group]} />
         </div>
       ))}
+    </div>
+  );
+}
+
+/** With several currency pots: an approximate combined net worth from the manual rates (never used anywhere else). */
+function ApproxTotal({ pots }: { pots: Pots }) {
+  const main = pots[0]!.m;
+  const total = approxTotal(pots.map((p) => ({ currency: p.currency, net: p.m.netWorth.net })), main.currency, main.settings.rates);
+  return (
+    <div className="nw-approx small">
+      {total !== undefined ? (
+        <>
+          All currencies ≈ <b className="num"><Amount c={total} currency={main.currency} whole="always" /></b> at your rates.{' '}
+        </>
+      ) : (
+        'Each currency is counted on its own. '
+      )}
+      <a className="muted" href={href('settings/currencies')}>{total !== undefined ? 'Rates' : 'Add rates for a rough total'}</a>
     </div>
   );
 }

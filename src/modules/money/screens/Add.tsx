@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { addDays, fmtRelDay, type ISODate } from '../domain/dates';
 import { centsToKeypad, guessCategory, type Key, keypadCents, orderCategories, parseClip, parseQuery, payeeSuggestions, type Prefill, pressKey, recentCategories, transferCategory } from '../domain/entry';
 import { normPayee } from '../domain/ledger';
+import { accCurrency } from '../domain/pots';
 import { Money } from '../domain/money';
 import type { QuickPayee, Transaction } from '../domain/types';
 import { stripQuery } from '../../../core/router';
@@ -41,7 +42,15 @@ export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
   const [payee, setPayee] = useState('');
   const [payeeFocus, setPayeeFocus] = useState(false);
   const [acc, setAcc] = useState(defAcc ?? '');
-  const [toAcc, setToAcc] = useState(m.activeAccounts.find((a) => a.id !== defAcc)?.id ?? '');
+  const [toAcc, setToAcc] = useState(m.activeAccounts.find((a) => a.id !== defAcc && accCurrency(a, m.currency) === accCurrency(m.accIndex.get(defAcc ?? '') ?? {}, m.currency))?.id ?? '');
+  // Amounts are in the chosen account's currency (each currency is its own pot).
+  const cur = accCurrency(m.accIndex.get(acc) ?? {}, m.currency);
+  const curOf = (accountId?: string) => accCurrency(m.accIndex.get(accountId ?? '') ?? {}, m.currency);
+  // A transfer only moves money within one currency: keep the destination in the source's pot.
+  useEffect(() => {
+    if (toAcc && curOf(toAcc) !== cur) setToAcc(m.activeAccounts.find((a) => a.id !== acc && curOf(a.id) === cur)?.id ?? '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [acc]);
   const [date, setDate] = useState<ISODate>(m.today);
   const [allCats, setAllCats] = useState(false);
   const [bump, setBump] = useState(0);
@@ -102,7 +111,7 @@ export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
       const p = parseClip(clip);
       if (!p) return toast('No amount on the clipboard');
       apply(p);
-      toast(`Pasted ${Money.format(p.amount ?? 0, m.currency)}${p.payee ? ` · ${p.payee}` : ''}`);
+      toast(`Pasted ${Money.format(p.amount ?? 0, cur)}${p.payee ? ` · ${p.payee}` : ''}`);
     } catch {
       toast('Clipboard not available');
     }
@@ -115,10 +124,10 @@ export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
       if (mode === 'transfer') {
         const dest = m.accIndex.get(toAcc);
         const cat = transferCategory(dest?.kind, m.categories);
-        await saveWithUndo(`Moved ${Money.format(cents, m.currency)} to ${dest?.name ?? 'account'}`, () => repo.addTransfer(acc, toAcc, cents, date, cat ? { categoryId: cat } : {}));
+        await saveWithUndo(`Moved ${Money.format(cents, cur)} to ${dest?.name ?? 'account'}`, () => repo.addTransfer(acc, toAcc, cents, date, cat ? { categoryId: cat } : {}));
       } else {
         const amount = mode === 'expense' ? -cents : cents;
-        const label = `${mode === 'expense' ? 'Spent' : 'Received'} ${Money.format(cents, m.currency)}${payee.trim() ? ` · ${payee.trim()}` : ''}`;
+        const label = `${mode === 'expense' ? 'Spent' : 'Received'} ${Money.format(cents, cur)}${payee.trim() ? ` · ${payee.trim()}` : ''}`;
         await saveWithUndo(label, () => repo.addTransaction({ date, amount, accountId: acc, payee: payee.trim(), ...(catId ? { categoryId: catId } : {}) }));
         if (catId && payee.trim() && catTouched) void repo.rememberRule(payee.trim(), catId);
       }
@@ -130,7 +139,7 @@ export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
 
   const quick = async (q: QuickPayee) => {
     const accountId = q.accountId && m.accIndex.get(q.accountId) ? q.accountId : acc;
-    await saveWithUndo(`${q.payee} · ${Money.format(-q.amount, m.currency)}`, () =>
+    await saveWithUndo(`${q.payee} · ${Money.format(-q.amount, curOf(accountId))}`, () =>
       repo.addTransaction({ date: m.today, amount: q.amount, accountId, payee: q.payee, ...(q.categoryId ? { categoryId: q.categoryId } : {}) }),
     );
     done();
@@ -169,7 +178,7 @@ export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
         <div className="grow">
           <div className="eyebrow">{mode === 'expense' ? 'Spent' : mode === 'income' ? 'Received' : 'Moved'}</div>
           <div key={bump} className={`add-num num${text ? ' bump' : ' empty'}`} aria-live="polite">
-            <span className="amt-sym">{Money.symbol(m.currency)}</span>
+            <span className="amt-sym">{Money.symbol(cur)}</span>
             {text || '0'}
           </div>
         </div>
@@ -180,7 +189,7 @@ export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
           {m.quickPayees.map((q) => (
             <button key={q.id} type="button" className="qp" onClick={() => quick(q)}>
               <b>{q.payee}</b>
-              <span className="num">{Money.format(-q.amount, m.currency)}</span>
+              <span className="num">{Money.format(-q.amount, curOf(q.accountId ?? acc))}</span>
             </button>
           ))}
         </div>
@@ -246,7 +255,7 @@ export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
                       setPayeeFocus(false);
                     }}
                   >
-                    {h.payee} <span className="muted num">{Money.format(Math.abs(h.lastAmount), m.currency)}</span>
+                    {h.payee} <span className="muted num">{Money.format(Math.abs(h.lastAmount), cur)}</span>
                   </button>
                 ))}
               </div>
@@ -269,7 +278,7 @@ export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
               <span>To {m.accIndex.get(toAcc)?.name ?? '…'}</span>
               <select aria-label="To account" value={toAcc} onChange={(e) => setToAcc(e.target.value)}>
                 <option value="">Pick account</option>
-                {m.activeAccounts.filter((a) => a.id !== acc).map((a) => (
+                {m.activeAccounts.filter((a) => a.id !== acc && curOf(a.id) === cur).map((a) => (
                   <option key={a.id} value={a.id}>{a.name}</option>
                 ))}
               </select>

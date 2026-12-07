@@ -146,6 +146,7 @@ function Row({ m, r, delay }: { m: Model; r: CatBudget; delay: number }) {
 function CategoryDetail({ m, id, p }: { m: Model; id: string; p: Period }) {
   const r = m.rowsFor(p).find((x) => x.cat.id === id);
   const cat = m.catIndex.get(id);
+  const main = m.settings.mainCurrency ?? m.currency;
   if (!cat) return <div className="screen"><Header backTo="budget" backLabel="Budget" title="Not found" /></div>;
   const override = m.budgets.find((b) => b.id === budgetId(p.key, id));
   const txs = inRange(m.transactions, p.start, p.end).filter((t) => t.categoryId === id).sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -183,14 +184,14 @@ function CategoryDetail({ m, id, p }: { m: Model; id: string; p: Period }) {
               <div className="s-sub">{override ? 'Custom for this period' : 'Uses the default'}</div>
             </span>
             <span className="s-num">
-              <MoneyInput value={override?.limit ?? cat.limit} label="Limit this period" placeholder="0" onCommit={(v) => repo.setBudget(p.key, id, v === cat.limit ? undefined : (v ?? 0))} />
+              <MoneyInput value={override?.limit ?? cat.limit} label="Limit this period" placeholder="0" onCommit={(v) => repo.setBudget(p.key, id, v === cat.limit ? undefined : (v ?? 0), m.currency, main)} />
               <span className="s-unit">{Money.symbol(m.currency)}</span>
             </span>
           </div>
           <div className="list-row s-row">
             <span className="grow">Default monthly</span>
             <span className="s-num">
-              <MoneyInput value={cat.limit} label="Default limit" placeholder="0" onCommit={(v) => repo.saveCategory({ ...cat, limit: v || undefined })} />
+              <MoneyInput value={cat.limit} label="Default limit" placeholder="0" onCommit={(v) => repo.setDefaultLimit(cat.id, v || undefined, m.currency, main)} />
               <span className="s-unit">{Money.symbol(m.currency)}</span>
             </span>
           </div>
@@ -199,11 +200,11 @@ function CategoryDetail({ m, id, p }: { m: Model; id: string; p: Period }) {
               Roll over
               <div className="s-sub">Unused money (or overspend) carries into next period</div>
             </span>
-            <Toggle checked={!!cat.rollover} label="Roll over" onChange={(v) => repo.saveCategory({ ...cat, rollover: v })} />
+            <Toggle checked={!!cat.rollover} label="Roll over" onChange={(v) => repo.patchCategory(cat.id, { rollover: v })} />
           </div>
         </div>
         {override && (
-          <button type="button" className="btn ghost sm" style={{ alignSelf: 'flex-start' }} onClick={() => repo.setBudget(p.key, id, undefined)}>
+          <button type="button" className="btn ghost sm" style={{ alignSelf: 'flex-start' }} onClick={() => repo.setBudget(p.key, id, undefined, m.currency, main)}>
             Reset to default
           </button>
         )}
