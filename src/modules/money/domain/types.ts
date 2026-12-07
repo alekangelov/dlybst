@@ -1,7 +1,7 @@
 import type { ISODate } from './dates';
 import type { Cents } from './money';
 
-export type AccountKind = 'cash' | 'checking' | 'savings' | 'credit' | 'investment' | 'loan';
+export type AccountKind = 'cash' | 'checking' | 'savings' | 'credit' | 'investment' | 'loan' | 'property' | 'land' | 'vehicle' | 'asset';
 export type CategoryGroup = 'needs' | 'wants' | 'savings' | 'income';
 export type Cadence = 'weekly' | 'monthly' | 'yearly';
 
@@ -14,6 +14,8 @@ export interface Account {
   openedOn?: ISODate;
   archived: boolean;
   order?: number;
+  /** ISO 4217 code. Undefined = the main currency. Each currency is its own pot (no conversion). */
+  currency?: string;
 }
 
 export interface Category {

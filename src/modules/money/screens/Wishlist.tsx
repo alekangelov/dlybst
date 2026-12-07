@@ -31,7 +31,7 @@ export function Wishlist({ m }: { m: Model }) {
   const waiting = m.wishes.filter((w) => w.status === 'waiting').sort((a, b) => a.until - b.until);
   const decided = m.wishes.filter((w) => w.status !== 'waiting').sort((a, b) => (b.decidedAt ?? 0) - (a.decidedAt ?? 0)).slice(0, 20);
   const wantCats = m.activeCats.filter((c) => c.group === 'wants' || c.group === 'needs');
-  const acc = m.settings.defaultAccountId ?? m.activeAccounts[0]?.id;
+  const acc = m.settings.defaultAccountId ?? m.moneyAccounts[0]?.id;
 
   return (
     <div className="screen">

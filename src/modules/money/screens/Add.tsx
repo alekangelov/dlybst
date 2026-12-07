@@ -33,7 +33,7 @@ function hashQuery(): string {
 
 export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
   const done = () => (onDone ? onDone() : go(''));
-  const defAcc = m.settings.defaultAccountId && m.accIndex.get(m.settings.defaultAccountId)?.archived === false ? m.settings.defaultAccountId : m.activeAccounts[0]?.id;
+  const defAcc = m.settings.defaultAccountId && m.accIndex.get(m.settings.defaultAccountId)?.archived === false ? m.settings.defaultAccountId : m.moneyAccounts[0]?.id;
   const [mode, setMode] = useState<Mode>('expense');
   const [text, setText] = useState('');
   const [catId, setCatId] = useState<string | undefined>();
@@ -51,7 +51,7 @@ export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
     if (p.amount) setText(centsToKeypad(p.amount));
     if (p.income) setMode('income');
     if (p.payee) setPayee(p.payee);
-    const a = p.account && m.activeAccounts.find((x) => x.id === p.account || x.name.toLowerCase().includes(p.account!.toLowerCase()));
+    const a = p.account && m.moneyAccounts.find((x) => x.id === p.account || x.name.toLowerCase().includes(p.account!.toLowerCase()));
     if (a) setAcc(a.id);
     const c = p.category && m.activeCats.find((x) => x.id === p.category || x.name.toLowerCase() === p.category!.toLowerCase());
     if (c) {
@@ -136,7 +136,7 @@ export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
     done();
   };
 
-  if (!m.activeAccounts.length) {
+  if (!m.moneyAccounts.length) {
     return (
       <div className={onDone ? "stack" : "screen"}>
         {!onDone && <Header title="Add" />}
@@ -258,7 +258,7 @@ export function Add({ m, onDone }: { m: Model; onDone?: () => void }) {
             <Wallet />
             <span>{mode === 'transfer' ? `From ${m.accIndex.get(acc)?.name ?? ''}` : m.accIndex.get(acc)?.name}</span>
             <select aria-label={mode === 'transfer' ? 'From account' : 'Account'} value={acc} onChange={(e) => setAcc(e.target.value)}>
-              {m.activeAccounts.map((a) => (
+              {m.moneyAccounts.map((a) => (
                 <option key={a.id} value={a.id}>{a.name}</option>
               ))}
             </select>

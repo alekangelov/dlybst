@@ -14,7 +14,7 @@ type Step = (typeof STEPS)[number];
 
 interface Bill { on: boolean; name: string; amount?: Cents; categoryId?: string; day: number; cadence: Cadence }
 
-const KIND_LABEL: Record<AccountKind, string> = { checking: 'Current', cash: 'Cash', savings: 'Savings', credit: 'Credit card', investment: 'Investment', loan: 'Loan' };
+const KIND_LABEL: Record<AccountKind, string> = { checking: 'Current', cash: 'Cash', savings: 'Savings', credit: 'Credit card', investment: 'Investment', loan: 'Loan', property: 'Real estate', land: 'Land', vehicle: 'Vehicle', asset: 'Other asset' };
 
 export function Onboarding() {
   const d = useData();

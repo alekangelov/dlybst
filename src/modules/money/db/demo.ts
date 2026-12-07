@@ -30,6 +30,9 @@ export function demoData(today: ISODate, now: number) {
     { id: 'demo-card', name: 'Credit card', kind: 'credit', openingBalance: -12000, openedOn: addDays(start, -1), archived: false, order: 2 },
     { id: 'demo-inv', name: 'ETF portfolio', kind: 'investment', openingBalance: 650000, openedOn: addDays(start, -1), archived: false, order: 3 },
     { id: 'demo-loan', name: 'Car loan', kind: 'loan', openingBalance: -560000, openedOn: addDays(start, -1), archived: false, order: 4 },
+    { id: 'demo-flat', name: 'Apartment', kind: 'property', openingBalance: 21500000, openedOn: addDays(start, -1), archived: false, order: 5 },
+    { id: 'demo-mort', name: 'Mortgage', kind: 'loan', openingBalance: -14800000, openedOn: addDays(start, -1), archived: false, order: 6 },
+    { id: 'demo-car', name: 'Car', kind: 'vehicle', openingBalance: 1100000, openedOn: addDays(start, -1), archived: false, order: 7 },
   ];
 
   for (let d = start; d <= today; d = addDays(d, 1)) {

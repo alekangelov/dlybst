@@ -223,3 +223,8 @@
 .btn { white-space: nowrap; }
 .btn.sm { padding: 0 12px; gap: 6px; }
 .row > .btn.grow { min-width: 0; flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* net worth by kind */
+.nw-break { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.nw-row { display: flex; flex-direction: column; gap: 6px; }
+.nw-row .pbar { height: 6px; }

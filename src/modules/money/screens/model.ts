@@ -4,7 +4,7 @@ import type { AppSettings } from '../db/schema';
 import { type BudgetCtx, type CatBudget, categoryBudgets, fixedCategoryIds, limitFor } from '../domain/budget';
 import { type ISODate, type Period, periodFor, toISO } from '../domain/dates';
 import type { DayFacts } from '../domain/habits';
-import { balanceAt, type CatIndex, DEBT_KINDS, indexCats, inRange, kindOf, netWorthAt } from '../domain/ledger';
+import { balanceAt, type CatIndex, DEBT_KINDS, HOLDING_KINDS, indexCats, inRange, kindOf, netWorthAt } from '../domain/ledger';
 import type { Cents } from '../domain/money';
 import { type Safe, isFlexSpend, safeToSpend } from '../domain/safe';
 import type { Account, Budget, Category, Checkin, Goal, QuickPayee, Recurring, Rule, Snapshot, Transaction, Wish } from '../domain/types';
@@ -79,6 +79,8 @@ export interface Model extends Data {
   netWorth: { assets: Cents; debts: Cents; net: Cents };
   facts: DayFacts;
   activeAccounts: Account[];
+  /** Active accounts you spend from or get paid into (no real estate, land, vehicles…). */
+  moneyAccounts: Account[];
   activeCats: Category[];
   rowsFor: (p: Period) => CatBudget[];
 }
@@ -168,6 +170,7 @@ export function buildModel(d: Data, today: ISODate): Model {
     netWorth,
     facts,
     activeAccounts: d.accounts.filter((a) => !a.archived),
+    moneyAccounts: d.accounts.filter((a) => !a.archived && !HOLDING_KINDS.includes(a.kind)),
     activeCats: d.categories.filter((c) => !c.archived),
     rowsFor,
   };

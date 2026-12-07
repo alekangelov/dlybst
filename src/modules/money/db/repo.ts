@@ -2,7 +2,7 @@ import { budgetId } from '../domain/budget';
 import { applyRules, importHash, type ImportRow } from '../domain/csv';
 import { addDays, daysInMonth, type ISODate, toISO } from '../domain/dates';
 import type { Suggestion } from '../domain/detect';
-import { normPayee } from '../domain/ledger';
+import { normPayee, VALUED_KINDS } from '../domain/ledger';
 import type { Cents } from '../domain/money';
 import { autoPostDue, nextAfter, txFor } from '../domain/recurring';
 import type { Account, Category, Goal, QuickPayee, Recurring, Snapshot, Transaction } from '../domain/types';
@@ -131,7 +131,7 @@ export function makeRepo(db: BdgtDB) {
 
   /** Records today's real balance: a snapshot for investments/loans, or an adjusting transaction for cash accounts. */
   async function setBalance(acc: Account, current: Cents, wanted: Cents, date = today(), now = Date.now()): Promise<void> {
-    if (acc.kind === 'investment' || acc.kind === 'loan') {
+    if (VALUED_KINDS.includes(acc.kind)) {
       await db.snapshots.put({ id: `${acc.id}:${date}`, accountId: acc.id, date, balance: wanted });
     } else if (wanted !== current) {
       await addTransaction({ date, amount: wanted - current, accountId: acc.id, payee: 'Balance adjustment' }, now);

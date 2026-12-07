@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { balanceAt, indexCats, kindOf, netWorthAt, normPayee, spendOf } from './ledger';
+import { balanceAt, indexCats, kindOf, netWorthAt, netWorthBreakdown, normPayee, spendOf } from './ledger';
 import { acc, cat, tx } from './fixtures';
 
 const ci = indexCats([cat('food', 'needs'), cat('sal', 'income'), cat('save', 'savings')]);
@@ -33,5 +33,22 @@ describe('ledger', () => {
   test('normPayee', () => {
     expect(normPayee('LIDL 1234 BRATISLAVA*')).toBe('lidl bratislava');
     expect(normPayee('POS Platba kartou: Starbucks #22')).toBe('starbucks');
+  });
+
+  test('real estate, land and vehicles count in net worth by kind, valued by snapshot', () => {
+    const accs = [
+      acc('chk', 'checking', 120000),
+      acc('flat', 'property', 18000000),
+      acc('plot', 'land', 3500000),
+      acc('car', 'vehicle', 900000),
+      acc('mort', 'loan', -14000000),
+    ];
+    const snaps = [{ id: 'flat:2026-06-01', accountId: 'flat', date: '2026-06-01', balance: 19000000 }];
+    const nw = netWorthAt(accs, [], snaps, '2026-07-01');
+    expect(nw.net).toBe(120000 + 19000000 + 3500000 + 900000 - 14000000);
+    const by = netWorthBreakdown(accs, [], snaps, '2026-07-01');
+    expect(by.map((r) => r.group)).toEqual(['cash', 'property', 'other', 'debts']);
+    expect(by.find((r) => r.group === 'property')!.value).toBe(22500000);
+    expect(netWorthBreakdown(accs, [], snaps, '2026-05-01').find((r) => r.group === 'property')!.value).toBe(21500000);
   });
 });

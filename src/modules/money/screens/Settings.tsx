@@ -8,7 +8,7 @@ import { exportBackupFile } from '../db/exportFile';
 import { importData, parseBackup } from '../db/backup';
 import { addDays, fmtDay, type ISODate } from '../domain/dates';
 import { goalProgress, monthlyPace } from '../domain/goals';
-import { balanceAt } from '../domain/ledger';
+import { balanceAt, HOLDING_KINDS, VALUED_KINDS } from '../domain/ledger';
 import { CURRENCIES, Money, type Cents } from '../domain/money';
 import type { AccountKind, Cadence, Category, CategoryGroup, Goal, Recurring } from '../domain/types';
 import { go, href } from '../router';
@@ -26,7 +26,11 @@ const KINDS: { value: AccountKind; label: string }[] = [
   { value: 'savings', label: 'Savings' },
   { value: 'credit', label: 'Credit card' },
   { value: 'investment', label: 'Investment' },
-  { value: 'loan', label: 'Loan' },
+  { value: 'loan', label: 'Loan / mortgage' },
+  { value: 'property', label: 'Real estate' },
+  { value: 'land', label: 'Land' },
+  { value: 'vehicle', label: 'Vehicle' },
+  { value: 'asset', label: 'Other asset' },
 ];
 const GROUPS: { value: CategoryGroup; label: string }[] = [
   { value: 'needs', label: 'Needs' },
@@ -236,7 +240,7 @@ function AccountEdit({ m, id }: { m: Model; id: string }) {
           <div className="list-row s-row"><span className="grow">Name</span><span className="s-text"><TextInput value={a.name} label="Name" onCommit={(v) => repo.saveAccount({ ...a, name: v })} /></span></div>
           <Picker label="Type" value={a.kind} onChange={(v) => repo.saveAccount({ ...a, kind: v as AccountKind })} options={KINDS} />
           <div className="list-row s-row">
-            <span className="grow">Balance now<div className="s-sub">{a.kind === 'investment' || a.kind === 'loan' ? 'Saved as a dated snapshot' : 'Adds an adjustment if it differs'}</div></span>
+            <span className="grow">{HOLDING_KINDS.includes(a.kind) ? 'Value now' : 'Balance now'}<div className="s-sub">{VALUED_KINDS.includes(a.kind) ? 'Saved as a dated valuation' : 'Adds an adjustment if it differs'}</div></span>
             <span className="s-num"><MoneyInput value={owed ? -bal : bal} label="Balance now" onCommit={(v) => v !== undefined && repo.setBalance(a, bal, owed ? -Math.abs(v) : v).then(() => toast('Balance updated'))} /><span className="s-unit">{Money.symbol(m.currency)}</span></span>
           </div>
           <div className="list-row s-row"><span className="grow">Default for new entries</span><Toggle checked={m.settings.defaultAccountId === a.id} label="Default account" onChange={(v) => repo.updateSettings({ defaultAccountId: v ? a.id : undefined })} /></div>
@@ -370,7 +374,7 @@ function RecurringList({ m }: { m: Model }) {
 function RecurringEdit({ m, id }: { m: Model; id: string }) {
   const isNew = id === 'new';
   const existing = m.recurring.find((r) => r.id === id);
-  const defAcc = m.settings.defaultAccountId ?? m.activeAccounts[0]?.id ?? '';
+  const defAcc = m.settings.defaultAccountId ?? m.moneyAccounts[0]?.id ?? '';
   const [draft, setDraft] = useState<Omit<Recurring, 'id'>>({ name: '', amount: 0, accountId: defAcc, cadence: 'monthly', nextDate: addDays(m.today, 1), autoPost: true, active: true });
   const [dir, setDir] = useState<1 | -1>(existing && existing.amount > 0 ? 1 : -1);
   if (!isNew && !existing) return <NotFound back="settings/recurring" />;
@@ -392,7 +396,7 @@ function RecurringEdit({ m, id }: { m: Model; id: string }) {
           <div className="list-row s-row"><span className="grow">Amount</span><span className="s-num"><MoneyInput value={Math.abs(r.amount) || undefined} label="Amount" placeholder="0" onCommit={(v) => set({ amount: Math.abs(v ?? 0) * sign })} /><span className="s-unit">{Money.symbol(m.currency)}</span></span></div>
           <Picker label="Repeats" value={r.cadence} onChange={(v) => set({ cadence: v as Cadence })} options={[{ value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly' }]} />
           <div className="list-row s-row"><span className="grow">Next date</span><input className="input s-date" type="date" aria-label="Next date" value={r.nextDate} onChange={(e) => e.target.value && set({ nextDate: e.target.value as ISODate, anchorDay: Number(e.target.value.slice(8)) })} /></div>
-          <Picker label="Account" value={r.accountId} onChange={(v) => set({ accountId: v })} options={m.activeAccounts.map((a) => ({ value: a.id, label: a.name }))} />
+          <Picker label="Account" value={r.accountId} onChange={(v) => set({ accountId: v })} options={m.moneyAccounts.map((a) => ({ value: a.id, label: a.name }))} />
           <Picker label="Category" value={r.categoryId ?? ''} onChange={(v) => set({ categoryId: v || undefined })} options={[{ value: '', label: 'None' }, ...cats.map((c) => ({ value: c.id, label: c.name }))]} />
           <div className="list-row s-row"><span className="grow">Auto-post<div className="s-sub">Log it on the date without asking</div></span><Toggle checked={r.autoPost} label="Auto-post" onChange={(v) => set({ autoPost: v })} /></div>
           {!isNew && <div className="list-row s-row"><span className="grow">Active</span><Toggle checked={r.active} label="Active" onChange={(v) => set({ active: v })} /></div>}

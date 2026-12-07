@@ -17,7 +17,7 @@ export function CsvImport({ m }: { m: Model }) {
   const [stage, setStage] = useState<Stage>('pick');
   const [rows, setRows] = useState<string[][]>([]);
   const [map, setMap] = useState<Mapping | undefined>();
-  const [acc, setAcc] = useState(m.settings.defaultAccountId ?? m.activeAccounts[0]?.id ?? '');
+  const [acc, setAcc] = useState(m.settings.defaultAccountId ?? m.moneyAccounts[0]?.id ?? '');
   const [text, setText] = useState('');
   const [err, setErr] = useState('');
   const [cats, setCats] = useState<Record<number, string>>({});
@@ -106,7 +106,7 @@ export function CsvImport({ m }: { m: Model }) {
         <Header eyebrow={`${rows.length - (map.hasHeader ? 1 : 0)} rows`} title="Columns" />
         <section className="s-group">
           <div className="card flush">
-            <Picker label="Into account" value={acc} onChange={setAcc} options={m.activeAccounts.map((a) => ({ value: a.id, label: a.name }))} />
+            <Picker label="Into account" value={acc} onChange={setAcc} options={m.moneyAccounts.map((a) => ({ value: a.id, label: a.name }))} />
             <Picker label="Date" value={String(map.date)} onChange={(v) => setCol('date', v)} options={colOpts(false)} />
             <Picker label="Date format" value={map.dateFormat} onChange={(v) => setMap({ ...map, dateFormat: v as DateFormat })} options={DATE_FORMATS.map((f) => ({ value: f, label: f }))} />
             {map.amount !== undefined ? (

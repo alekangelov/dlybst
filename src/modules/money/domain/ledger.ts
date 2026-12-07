@@ -81,8 +81,32 @@ export function balanceAt(acc: Account, txs: Transaction[], snaps: Snapshot[], d
 }
 
 export const LIQUID: AccountKind[] = ['cash', 'checking'];
-export const ASSET_KINDS: AccountKind[] = ['cash', 'checking', 'savings', 'investment'];
+export const ASSET_KINDS: AccountKind[] = ['cash', 'checking', 'savings', 'investment', 'property', 'land', 'vehicle', 'asset'];
 export const DEBT_KINDS: AccountKind[] = ['credit', 'loan'];
+/** Kinds whose balance is a valuation: updating it saves a dated snapshot instead of an adjustment transaction. */
+export const VALUED_KINDS: AccountKind[] = ['investment', 'loan', 'property', 'land', 'vehicle', 'asset'];
+/** Owned things that aren't money: never part of cash, safe to spend or savings; only net worth. */
+export const HOLDING_KINDS: AccountKind[] = ['property', 'land', 'vehicle', 'asset'];
+
+export type WorthGroup = 'cash' | 'savings' | 'investments' | 'property' | 'other' | 'debts';
+export const WORTH_GROUP: Record<AccountKind, WorthGroup> = {
+  cash: 'cash', checking: 'cash', savings: 'savings', investment: 'investments',
+  property: 'property', land: 'property', vehicle: 'other', asset: 'other', credit: 'debts', loan: 'debts',
+};
+export const WORTH_LABEL: Record<WorthGroup, string> = {
+  cash: 'Cash & current', savings: 'Savings', investments: 'Investments', property: 'Real estate & land', other: 'Vehicles & other', debts: 'Loans & cards',
+};
+
+/** Net worth split by kind of holding (non-zero groups only, in a fixed order). Debts are negative. */
+export function netWorthBreakdown(accs: Account[], txs: Transaction[], snaps: Snapshot[], date: ISODate): { group: WorthGroup; value: Cents }[] {
+  const by = new Map<WorthGroup, Cents>();
+  for (const a of accs) {
+    if (a.archived || (a.openedOn && a.openedOn > date)) continue;
+    const g = WORTH_GROUP[a.kind];
+    by.set(g, (by.get(g) ?? 0) + balanceAt(a, txs, snaps, date));
+  }
+  return (Object.keys(WORTH_LABEL) as WorthGroup[]).filter((g) => (by.get(g) ?? 0) !== 0).map((g) => ({ group: g, value: by.get(g)! }));
+}
 
 export function netWorthAt(accs: Account[], txs: Transaction[], snaps: Snapshot[], date: ISODate): { assets: Cents; debts: Cents; net: Cents } {
   let assets = 0;

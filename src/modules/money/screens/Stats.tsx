@@ -4,6 +4,7 @@ import { DOW_SHORT, fmtDay, monthShort, periodLabel, shiftPeriod, toISO } from '
 import { detectRecurring } from '../domain/detect';
 import { heatGrid } from '../domain/habits';
 import { Heatmap as HeatGrid } from '../../../ui/Heatmap';
+import { netWorthBreakdown, WORTH_LABEL } from '../domain/ledger';
 import { history, movers, netWorthSeries, spendByWeekday, subscriptions, summarize } from '../domain/insights';
 import { inRange, spendByCategory } from '../domain/ledger';
 import type { Milestone, MilestoneGroup } from '../domain/milestones';
@@ -110,6 +111,7 @@ function Overview({ m }: { m: Model }) {
           <Stat v={<Amount c={nwNow.assets} currency={m.currency} whole="auto" />} k="Assets" />
           <Stat v={<Amount c={-nwNow.debts} currency={m.currency} whole="auto" />} k="Debts" />
         </div>
+        <WorthBreakdown m={m} />
         <a className="btn ghost sm" style={{ marginTop: 6, paddingLeft: 0 }} href={href('settings/accounts')}>Accounts and balances</a>
       </Card>
 
@@ -350,6 +352,26 @@ function TrophyTile({ x }: { x: Milestone }) {
         <div className="t-detail">{x.unlocked && x.at ? `Unlocked ${fmtDay(toISO(new Date(x.at)))}` : x.detail}</div>
       </div>
       {!x.unlocked && <PaceBar value={x.progress} label={`${Math.round(x.progress * 100)}%`} />}
+    </div>
+  );
+}
+
+/** Where the net worth sits: cash, savings, investments, real estate & land, vehicles & other, minus debts. */
+function WorthBreakdown({ m }: { m: Model }) {
+  const rows = netWorthBreakdown(m.accounts, m.transactions, m.snapshots, m.today);
+  if (rows.length < 2) return null;
+  const max = Math.max(...rows.map((r) => Math.abs(r.value)), 1);
+  return (
+    <div className="nw-break" role="list" aria-label="Net worth by kind">
+      {rows.map((r) => (
+        <div key={r.group} className="nw-row" role="listitem">
+          <div className="between small">
+            <span>{WORTH_LABEL[r.group]}</span>
+            <span className={`num${r.value < 0 ? ' muted' : ''}`}><Amount c={r.value} currency={m.currency} whole="auto" /></span>
+          </div>
+          <PaceBar value={Math.abs(r.value) / max} label={WORTH_LABEL[r.group]} />
+        </div>
+      ))}
     </div>
   );
 }

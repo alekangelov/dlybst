@@ -32,8 +32,8 @@ export function History({ m }: { m: Model }) {
         <Search />
         <input className="input" type="search" placeholder="Payee, category, note or amount" aria-label="Search" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      {m.activeAccounts.length > 1 && (
-        <Chips label="Account" value={acc} onChange={setAcc} options={[{ value: 'all', label: 'All' }, ...m.activeAccounts.map((a) => ({ value: a.id, label: a.name }))]} />
+      {m.moneyAccounts.length > 1 && (
+        <Chips label="Account" value={acc} onChange={setAcc} options={[{ value: 'all', label: 'All' }, ...m.moneyAccounts.map((a) => ({ value: a.id, label: a.name }))]} />
       )}
       <Card flush>
         {list.length ? <TxList m={m} txs={list.slice(0, limit)} /> : <Empty title={q ? 'No matches' : 'No transactions yet'} />}
