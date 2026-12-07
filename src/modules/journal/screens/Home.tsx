@@ -25,7 +25,7 @@ export function Home({ m }: { m: JournalM }) {
       {m.count > 0 ? (
         <Card>
           <div className="grid3">
-            <Stat v={<span className="num"><CountUp value={m.streak} /></span>} k={m.wroteToday || m.streak === 0 ? 'Streak' : 'Streak · keep it'} />
+            <Stat v={<span className="num"><CountUp value={m.streak} /></span>} k="Streak" />
             <Stat v={<span className="num"><CountUp value={m.best} /></span>} k="Best" />
             <Stat v={<span className="num"><CountUp value={m.count} /></span>} k="Entries" />
           </div>

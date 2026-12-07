@@ -59,6 +59,8 @@ export function Home({ m }: { m: SleepM }) {
           values={s.last14.map((x) => (x.min ?? 0) / 60)}
           labels={s.last14.map((x) => dowShort(x.date).slice(0, 1))}
           target={settings.targetMin / 60}
+          markHit
+          highlight={s.last14.map((x) => !!x.min).lastIndexOf(true)}
           height={120}
         />
       </Card>

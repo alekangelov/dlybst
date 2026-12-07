@@ -168,7 +168,7 @@ export function Ring(props: { value: number; size?: number; stroke?: number; lab
 }
 
 /** `slots` reserves room for that many bars (right-aligned), so a short history doesn't draw one huge bar. */
-export function BarChart(props: { values: number[]; labels: string[]; target?: number; label: string; height?: number; annotations?: string[]; slots?: number; highlight?: number }) {
+export function BarChart(props: { values: number[]; labels: string[]; target?: number; label: string; height?: number; annotations?: string[]; slots?: number; highlight?: number; /** Bars at or over the target draw lighter. */ markHit?: boolean }) {
   const h = props.height ?? 110;
   const max = Math.max(1, props.target ?? 0, ...props.values) * (props.annotations ? 1.3 : 1.1);
   const n = props.values.length;
@@ -181,7 +181,7 @@ export function BarChart(props: { values: number[]; labels: string[]; target?: n
     <svg className="chart" viewBox={`0 -6 ${W} ${h + 26}`} width="100%" role="img" aria-label={props.label}>
       {props.values.map((v, i) => {
         const bh = (v / max) * h;
-        return <rect key={i} className="grow-up" style={{ animationDelay: `${i * 40}ms` }} x={x0 + i * (bw + gap)} y={h - bh} width={bw} height={Math.max(bh, 1)} rx={4} fill={i === (props.highlight ?? n - 1) ? 'var(--accent)' : 'var(--surface3)'} />;
+        return <rect key={i} className="grow-up" style={{ animationDelay: `${i * 40}ms` }} x={x0 + i * (bw + gap)} y={h - bh} width={bw} height={Math.max(bh, 1)} rx={4} fill={i === (props.highlight ?? n - 1) ? 'var(--accent)' : props.markHit && props.target !== undefined && v >= props.target ? '#5b5d63' : 'var(--surface3)'} />;
       })}
       {ty !== undefined && <line x1={0} x2={W} y1={ty} y2={ty} stroke="var(--muted)" strokeDasharray="4 4" />}
       {props.labels.map((l, i) => (

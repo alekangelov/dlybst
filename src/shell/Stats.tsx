@@ -31,8 +31,11 @@ export function Stats(props: ShellProps & { path: string[] }) {
 function Overview({ s, live, today }: ShellProps) {
   const scores = live.map((l) => ({ l, w: l.def.weekScore?.(l.m) })).filter((x) => x.w);
   const week = combinedScore(scores.map((x) => x.w!.score));
-  // Last 6 weeks of day rings, Monday first.
-  const start = addDays(weekStart(today), -35);
+  // Up to 6 weeks of day rings, Monday first, starting at the first tracked week (no rows of empty rings).
+  const first = Object.keys(s.ringHistory).sort()[0] ?? today;
+  const earliest = addDays(weekStart(today), -35);
+  const start = first > earliest ? weekStart(first) : earliest;
+  const weeks = Math.round((Date.parse(addDays(weekStart(today), 7)) - Date.parse(start)) / (7 * 864e5));
   const days = eachDay(start, addDays(weekStart(today), 6));
   return (
     <>
@@ -56,7 +59,7 @@ function Overview({ s, live, today }: ShellProps) {
       <Card>
         <div className="between">
           <div className="eyebrow">Day ring</div>
-          <div className="small muted">last 6 weeks</div>
+          <div className="small muted">{weeks === 1 ? 'this week' : `last ${weeks} weeks`}</div>
         </div>
         <div className="ringcal" role="img" aria-label="Day ring history">
           {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (

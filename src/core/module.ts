@@ -72,6 +72,8 @@ export interface ModuleDef<M = unknown> {
   Card: FC<{ m: M }>;
   /** Life tile: hero value + small caption. */
   tile(m: M): { value: ReactNode; label: string };
+  /** `daily` metric id drawn as a 14-day spark on the Life tile (0/1 metrics as dots). */
+  spark?: string;
   /** Bigger = needs you now (orders Today). 0 = calm. */
   urgency?(m: M): number;
 

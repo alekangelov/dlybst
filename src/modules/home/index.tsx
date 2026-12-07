@@ -31,6 +31,7 @@ export const home = defineModule<HomeM>({
     const c = m.card;
     return <TodayCard to="life/home" icon={House} name="Home" done={c.done} warn={c.warn} hero={c.label ? <Hero v={c.hero} label={c.label} /> : c.hero} sub={c.sub} />;
   },
+  spark: 'chores',
   tile: (m) => {
     if (!setUp(m)) return { value: <Hero v="Set up" />, label: 'chores and admin' };
     if (m.counts.due) return { value: <Hero v={m.counts.due} unit="due" />, label: m.counts.overdue ? `${m.counts.overdue} overdue` : 'due today' };

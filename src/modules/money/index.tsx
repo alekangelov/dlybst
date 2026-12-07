@@ -95,6 +95,7 @@ export const money = defineModule<MoneyM>({
       />
     );
   },
+  spark: 'spend',
   tile: ({ m }) => ({ value: m.settings.onboarded ? <Amount c={m.safe.today} currency={m.currency} whole="auto" /> : <Hero v="Set up" />, label: 'safe today' }),
   urgency: ({ m }) => (!m.settings.onboarded ? 5 : m.safe.today < 0 ? 60 : isLogged(m.facts, m.today) ? 0 : new Date().getHours() >= 18 ? 40 : 20),
 

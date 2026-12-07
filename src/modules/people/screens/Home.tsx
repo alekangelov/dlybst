@@ -1,4 +1,5 @@
 import { Cake, Plus } from 'lucide-react';
+import { Avatar } from '../../../ui/Avatar';
 import { Card, Empty, Header } from '../../../ui/kit';
 import { dueLabel, type PeopleModel } from '../domain/derive';
 import { cadenceLabel, daysLabel, inDaysLabel } from '../domain/people';
@@ -32,10 +33,13 @@ export function Home({ m }: { m: PeopleModel }) {
           <Card flush>
             {m.queue.map((s) => (
               <div key={s.person.id} className="list-row pp-qrow">
-                <a className="grow pp-who" href={href(`person/${s.person.id}`)}>
+                <a className="grow pp-who pp-with" href={href(`person/${s.person.id}`)}>
+                  <Avatar name={s.person.name} progress={1} warn={s.long} />
+                  <span className="pp-who">
                   <span className="pp-name">{s.person.name}</span>
                   <span className={`small num ${s.long ? 'warn-text' : 'muted'}`}>
                     {daysLabel(s.since)} · {cadenceLabel(s.person.cadenceDays)}
+                  </span>
                   </span>
                 </a>
                 <KindButtons person={s.person} />
@@ -51,7 +55,7 @@ export function Home({ m }: { m: PeopleModel }) {
           <Card flush>
             {m.birthdays.map((b) => (
               <a key={b.person.id} className="list-row" href={href(`person/${b.person.id}`)}>
-                <Cake className="pp-ic" aria-hidden="true" />
+                <span className="pp-bday"><Avatar name={b.person.name} /><Cake aria-hidden="true" /></span>
                 <span className="grow pp-who">
                   <span className="pp-name">{b.person.name}</span>
                   <span className="small muted">
@@ -71,6 +75,7 @@ export function Home({ m }: { m: PeopleModel }) {
           <Card flush>
             {m.rest.map((s) => (
               <a key={s.person.id} className="list-row" href={href(`person/${s.person.id}`)}>
+                <Avatar name={s.person.name} progress={s.since / Math.max(1, s.person.cadenceDays)} />
                 <span className="grow pp-who">
                   <span className="pp-name">{s.person.name}</span>
                   <span className="small muted">{s.last ? inDaysLabel(-s.since) : 'not yet'} · {cadenceLabel(s.person.cadenceDays)}</span>

@@ -1,13 +1,33 @@
-import { Suspense } from 'react';
-import type { ModuleId } from '../core/module';
+import { Suspense, useMemo } from 'react';
+import { useToday } from '../core/clock';
+import { addDays, type ISODate } from '../core/dates';
+import type { AnyModule, ModuleId } from '../core/module';
 import { href } from '../core/router';
 import { Card, Header } from '../ui/kit';
+import { Spark } from '../ui/Spark';
 import { moduleById } from '../modules';
 import type { ShellProps } from './App';
 import { updateApp } from './state';
 
-/** Grid of module tiles: hero number + icon. */
+const SPARK_DAYS = 14;
+
+/** The tile's spark metric over the last 14 days, oldest first. */
+function sparkOf(def: AnyModule, m: unknown, today: ISODate): { values: (number | undefined)[]; binary: boolean; label: string } | undefined {
+  if (!def.spark || !def.daily) return undefined;
+  const from = addDays(today, -(SPARK_DAYS - 1));
+  const daily = def.daily(m, from, today);
+  const values = Array.from({ length: SPARK_DAYS }, (_, i) => daily.get(addDays(from, i))?.[def.spark!]);
+  const seen = values.filter((x) => x !== undefined);
+  if (!seen.some((x) => x! > 0)) return undefined;
+  const binary = seen.every((x) => x === 0 || x === 1);
+  const metric = def.metrics?.(m).find((x) => x.id === def.spark);
+  return { values, binary, label: `${def.name}: ${metric?.label ?? def.spark}, last ${SPARK_DAYS} days` };
+}
+
+/** Grid of module tiles: hero number, caption and a 14-day spark. */
 export function Life({ live }: ShellProps) {
+  const today = useToday();
+  const sparks = useMemo(() => new Map(live.map(({ def, m }) => [def.id, sparkOf(def, m, today)])), [live, today]);
   return (
     <div className="screen">
       <Header eyebrow="Everything else" title="Life" />
@@ -23,11 +43,12 @@ export function Life({ live }: ShellProps) {
               </div>
               <div className="tile-value num">{t.value}</div>
               <div className="small muted tile-label">{t.label}</div>
+              {sparks.get(def.id) && <Spark {...sparks.get(def.id)!} />}
             </a>
           );
         })}
       </div>
-      <a className="btn ghost block small" href={href('settings')}>Choose modules</a>
+      <a className="life-more small muted" href={href('settings')}>Choose modules</a>
     </div>
   );
 }

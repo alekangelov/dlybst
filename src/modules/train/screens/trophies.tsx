@@ -60,19 +60,17 @@ export function ScoreCard({ g }: { g: Gamify }) {
         <span className="sc-num num"><CountUp value={w.score} /></span>
       </Ring>
       <div className="grow sc-body">
-        <div className="between">
-          <span className="eyebrow">{fresh ? 'This week' : 'On pace for'}</span>
-          {streak && (
-            <span className={`sc-streak tiny num${g.streak.alive ? ' on' : ''}`}>
-              <Flame aria-hidden="true" />
-              {streak}
-            </span>
-          )}
-        </div>
+        <span className="eyebrow">{fresh ? 'This week' : 'On pace for'}</span>
         <div className="h3 sc-label">{fresh ? 'Fresh week' : scoreLabel(w.projected)}</div>
         <div className="small muted sc-left">
-          {w.left.length ? `Left this week: ${w.left.join(' · ')}` : 'Plan done. Recover well.'}
+          {w.left.length ? `Left: ${w.left.join(' · ')}` : 'Plan done. Recover well.'}
         </div>
+        {streak && (
+          <span className={`sc-streak tiny num${g.streak.alive ? ' on' : ''}`}>
+            <Flame aria-hidden="true" />
+            {streak}
+          </span>
+        )}
       </div>
       <ChevronRight className="chev" aria-hidden="true" />
     </a>

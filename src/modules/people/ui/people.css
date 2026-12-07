@@ -29,3 +29,11 @@
 @keyframes pp-rise {
   from { opacity: 0; transform: translateY(-6px); }
 }
+
+/* avatars */
+.list-row:has(> .avatar), .list-row:has(> .pp-bday) { gap: 12px; }
+.pp-with { flex-direction: row; align-items: center; gap: 12px; }
+.pp-with > .pp-who { min-width: 0; }
+.pp-bday { position: relative; flex: none; display: grid; }
+.pp-bday > svg { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); stroke-width: 2.2; }
+.pp-who > .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

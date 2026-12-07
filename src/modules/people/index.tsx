@@ -40,6 +40,7 @@ export const people = defineModule<PeopleModel>({
       />
     );
   },
+  spark: 'social',
   tile: (m) => {
     if (!m.settings.onboarded || !m.active.length) return { value: <Hero v="Add" />, label: 'people to keep up with' };
     if (m.queue.length) return { value: <Hero v={m.queue.length} label="overdue" />, label: `reach out to ${m.queue[0]!.person.name}` };

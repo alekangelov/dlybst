@@ -89,6 +89,7 @@ export const train = defineModule<TrainM>({
     }
     return <TodayCard to="life/train" icon={Dumbbell} name="Train" hero={<Hero v={RIDE_NAME[ride.kind]} label={`· ${ride.minutes} min`} />} sub="Queue is empty" right={ring} />;
   },
+  spark: 'trained',
   tile: ({ o, g }) => ({ value: setUp(o) ? <Hero v={g.week.score} unit="/ 100" /> : <Hero v="Set up" />, label: o.next ? `next: ${o.next.name}` : 'week score' }),
   urgency: ({ o }) => (!setUp(o) ? 5 : o.active ? 90 : doneToday(o) ? 0 : 30),
 

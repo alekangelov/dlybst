@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { appDb } from '../core/appDb';
+import { addDays, toISO, weekdayMon, type ISODate } from '../core/dates';
 import { type AppSettings, defaultAppSettings } from '../core/db';
 import type { AnyModule, ModuleId } from '../core/module';
 import { MODULES } from '../modules';
@@ -37,4 +38,19 @@ export const allLoaded = (s: AppSettings, models: Partial<Record<ModuleId, unkno
 /** Sample data in every enabled module. */
 export async function loadDemo(enabled: ModuleId[]): Promise<void> {
   for (const m of MODULES) if (enabled.includes(m.id)) await m.demo?.();
+  const app = await appDb.settings.get('app');
+  if (app) await updateApp({ ringHistory: { ...demoRingHistory(toISO(new Date()), enabled.length || 1), ...app.ringHistory } });
+}
+
+/** Ten weeks of believable day-ring history before today: mostly good days, softer weekends, the odd miss. */
+export function demoRingHistory(today: ISODate, parts: number): Record<ISODate, number> {
+  const out: Record<ISODate, number> = {};
+  for (let i = 70; i >= 1; i--) {
+    const d = addDays(today, -i);
+    const h = ((i * 2654435761) >>> 0) % 1000 / 1000;
+    const weekend = weekdayMon(d) >= 5;
+    const done = Math.min(parts, Math.max(1, Math.round(parts * (weekend ? 0.45 + h * 0.5 : 0.6 + h * 0.5))));
+    out[d] = done / parts;
+  }
+  return out;
 }

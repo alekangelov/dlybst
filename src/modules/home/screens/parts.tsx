@@ -1,4 +1,4 @@
-import { Check, SkipForward } from 'lucide-react';
+import { Check, ChevronsRight } from 'lucide-react';
 import { useState } from 'react';
 import type { ISODate } from '../../../core/dates';
 import { toast } from '../../../core/toast';
@@ -60,7 +60,7 @@ export function ItemRow({ row, today, big, onDone }: { row: Row; today: ISODate;
         <span className="hm-acts">
           {!big && canSkip(item) && (
             <button type="button" className="icon-btn plain" aria-label={`Skip ${item.name}`} disabled={busy} onClick={() => void run(markSkip)}>
-              <SkipForward />
+              <ChevronsRight />
             </button>
           )}
           <button type="button" className={`btn ${big ? 'primary' : 'secondary sm'}`} disabled={busy} onClick={() => void run(markDone)}>

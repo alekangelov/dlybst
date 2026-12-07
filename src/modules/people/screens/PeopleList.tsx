@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import { Avatar } from '../../../ui/Avatar';
 import { Card, Empty, Header, LinkRow } from '../../../ui/kit';
 import { dueLabel, type PeopleModel } from '../domain/derive';
 import { cadenceLabel, matchName } from '../domain/people';
@@ -30,6 +31,7 @@ export function PeopleList({ m }: { m: PeopleModel }) {
             const s = m.status.get(p.id);
             return (
               <a key={p.id} className="list-row" href={href(`person/${p.id}`)}>
+                <Avatar name={p.name} {...(s ? { progress: s.since / Math.max(1, p.cadenceDays), warn: s.long } : {})} />
                 <span className="grow pp-who">
                   <span className="pp-name">{p.name}</span>
                   <span className="small muted">{cadenceLabel(p.cadenceDays)}</span>

@@ -49,6 +49,7 @@ export const sleep = defineModule<SleepM>({
       />
     );
   },
+  spark: 'sleep',
   tile: (m) =>
     !setUp(m)
       ? { value: <Hero v="Set up" />, label: 'sleep' }

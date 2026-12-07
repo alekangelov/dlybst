@@ -40,6 +40,7 @@ export const journal = defineModule<JournalM>({
       />
     );
   },
+  spark: 'mood',
   tile: (m) => ({ value: <Hero v={m.streak} unit={m.streak === 1 ? 'day' : 'days'} />, label: m.wroteToday ? 'streak' : 'streak · write today' }),
   urgency: (m) => (m.wroteToday ? 0 : new Date().getHours() >= 20 ? 35 : 10),
 
