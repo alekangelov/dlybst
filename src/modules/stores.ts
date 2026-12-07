@@ -1,0 +1,9 @@
+import { prefixStores } from '../core/scoped';
+import { STORES as money } from './money/db/schema';
+import { STORES as train } from './train/db/schema';
+
+/** Every module's tables, prefixed, for the one shared database. */
+export const ALL_STORES: Record<string, string> = {
+  ...prefixStores('money', money),
+  ...prefixStores('train', train),
+};

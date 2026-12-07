@@ -1,0 +1,85 @@
+/* ---------- shell: Today cards, day ring, Life, Stats, module nav (Iron · Mono, see docs/DESIGN.md) ---------- */
+
+/* Module nav above a module's main screens */
+.mnav { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-top) + 8px) 16px 0; display: flex; flex-direction: column; gap: 8px; }
+.mnav + .screen, .mnav + .onb { padding-top: 12px; }
+.mnav-pills { padding-bottom: 2px; }
+.mnav-pills .chip { flex: none; min-height: 36px; display: inline-flex; align-items: center; white-space: nowrap; }
+
+/* Today card */
+.mcard { display: flex; flex-direction: column; gap: 10px; transition: transform 160ms var(--ease-out); }
+.mcard:active { transform: scale(0.98); }
+.mcard-top { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.mcard-top > svg:first-child { width: 18px; height: 18px; flex: none; }
+.mcard-top .chev { width: 18px; height: 18px; flex: none; }
+.mcard-done { width: 22px; height: 22px; border-radius: var(--pill); background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; animation: pop 400ms var(--ease-out) backwards; }
+.mcard-done svg { width: 14px; height: 14px; stroke-width: 3; }
+.mcard-body { display: flex; align-items: center; gap: 14px; }
+.mcard-body > .grow { min-width: 0; }
+.mcard-hero {
+  font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums;
+}
+.mcard-sub { margin-top: 4px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mcard.warn .mcard-hero { color: var(--warn); }
+.hero-v { white-space: nowrap; }
+.hero-u, .hero-l { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+
+/* Day ring */
+.dayring { display: flex; align-items: center; gap: 16px; }
+.dayring-txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.dayring-txt .h2 { font-size: 20px; line-height: 1.15; text-wrap: balance; }
+
+.ring-c { text-align: center; line-height: 1.05; }
+.ring-c .v { font-family: var(--font-display); font-size: 17px; font-weight: 700; }
+.ring-c .k { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Life tiles */
+.tile-label { margin-top: -4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-value .hero-u { font-size: 14px; }
+
+/* Add */
+.add-types { padding-bottom: 2px; }
+.add-types .chip { flex: none; min-height: 36px; white-space: nowrap; }
+.add-train { gap: 14px; }
+
+/* Stats */
+.big-num { font-family: var(--font-display); font-size: 48px; font-weight: 800; letter-spacing: -0.025em; line-height: 1; margin-top: 4px; }
+.score-line { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.ringcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.ringcal .dow { font-size: 11px; color: var(--muted); text-align: center; font-weight: 600; }
+.ringcal i { aspect-ratio: 1; border-radius: 8px; background: var(--surface2); position: relative; }
+.ringcal i[style] { background: var(--accent); }
+.ringcal i.full { background: var(--accent); animation: pop 380ms var(--ease-out) backwards 200ms; }
+.ringcal i.future { opacity: 0.3; }
+.ringcal i.today::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 2px; background: var(--muted); }
+
+.atrophy { align-items: center; gap: 12px; cursor: default; }
+.atrophy-ic { width: 36px; height: 36px; border-radius: 12px; background: var(--surface2); display: grid; place-items: center; color: var(--muted); flex: none; }
+.atrophy-ic svg { width: 18px; height: 18px; }
+.atrophy.on .atrophy-ic { background: var(--accent); color: var(--accent-ink); }
+.atrophy-t { display: block; font-weight: 600; }
+.atrophy-d { display: block; margin: 2px 0 6px; }
+.atrophy.on .atrophy-d { margin-bottom: 0; }
+
+/* Insights */
+.insight { display: flex; gap: 12px; align-items: flex-start; }
+.insight svg { width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--muted); }
+.insight-t { font-size: 16px; font-weight: 600; line-height: 1.3; text-wrap: pretty; }
+.insight-n { margin-top: 4px; }
+
+/* Settings: module rows */
+.mod-row { gap: 12px; align-items: center; min-height: 60px; }
+.mod-ic { width: 36px; height: 36px; border-radius: 12px; background: var(--surface2); display: grid; place-items: center; flex: none; }
+.mod-ic svg { width: 19px; height: 19px; }
+.mod-name { display: block; font-weight: 600; }
+.mod-blurb { display: block; margin-top: 1px; }
+.mod-row .icon-btn svg { width: 19px; height: 19px; color: var(--muted); }
+.mod-row .icon-btn[aria-pressed='true'] svg { color: var(--text); }
+.s-btn { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.s-btn:disabled { opacity: 0.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mcard:active { transform: none; }
+}

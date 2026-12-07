@@ -1,0 +1,62 @@
+/* train module (from wrk). Shared tokens and components live in src/ui/app.css. */
+/* ---------- workout ---------- */
+.set-head, .set-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) 82px 64px 44px; align-items: center; gap: 8px; }
+.set-head { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 12px; }
+.set-row { margin-top: 6px; font-size: 14px; }
+.set-row.done .input { background: var(--done-bg); }
+.tick {
+  width: 44px; height: 44px; border-radius: var(--field-r); border: 1.5px solid var(--line-strong); background: none;
+  display: grid; place-items: center; color: var(--accent-ink); cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.tick:active { transform: scale(0.94); }
+.set-row.done .tick { background: var(--accent); border-color: var(--accent); }
+.tick svg { width: 20px; height: 20px; stroke-width: 3; }
+.timer {
+  position: fixed; z-index: 19; left: 50%; transform: translateX(-50%);
+  width: min(calc(100% - 32px), 528px);
+  bottom: calc(var(--bar-bottom) + 72px);
+  background: var(--surface2); border: 1px solid var(--edge); border-radius: var(--radius); padding: 12px 16px 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+.timer .t { font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.timer .track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); margin-top: 12px; overflow: hidden; }
+.timer .track i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.timer .adj { min-width: 56px; }
+.timer.done { border-color: rgba(255, 255, 255, 0.35); }
+@media (prefers-reduced-motion: reduce) {
+  .tick:active { transform: none; }
+}
+.timer .btn.secondary { background: var(--surface3); }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.cal .dow { font-size: 11px; color: var(--muted); text-align: center; font-weight: 600; }
+.cal .d { aspect-ratio: 1; border-radius: 8px; background: var(--surface2); display: grid; place-items: center; font-size: 11px; color: var(--muted); position: relative; }
+.cal .d.lift { background: var(--accent); color: var(--accent-ink); }
+.cal .d.ride { box-shadow: inset 0 0 0 2px var(--accent); color: var(--text); }
+.cal .d.lift.ride { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--surface); color: var(--accent-ink); }
+.cal .d.future { opacity: 0.3; }
+.cal .d.today::after { content: ''; position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 2px; background: currentColor; }
+.hero-list { margin: 16px 0 16px; gap: 0; }
+.hero-list li { align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.hero-list li:first-child { border-top: 0; }
+.hero-weight { min-width: 64px; text-align: right; font-weight: 600; }
+.ride-card { display: flex; align-items: center; gap: 14px; transition: transform 160ms var(--ease-out); }
+.ride-card:active { transform: scale(0.98); }
+.ride-ic { width: 44px; height: 44px; border-radius: 14px; background: var(--surface2); display: grid; place-items: center; flex: none; }
+.ride-ic svg { width: 22px; height: 22px; }
+.ride-min { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; text-align: right; line-height: 1; }
+.ride-min span { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; margin-top: 4px; }
+.ride-card .chev { color: var(--muted); width: 18px; height: 18px; flex: none; margin-left: -6px; }
+@keyframes timer-in { from { opacity: 0; transform: translateX(-50%) translateY(calc(100% + 40px)); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+/* fixed-position children must not be transformed by the stagger */
+.route-fade .screen > .timer { animation: timer-in 420ms var(--ease-drawer) backwards; }
+/* activity calendar cells */
+.cal .d.lift, .cal .d.ride { animation: pop 380ms var(--ease-out) both 200ms; }
+/* workout: tick draws itself, row settles */
+.tick svg path { stroke-dasharray: 24; animation: check 260ms var(--ease-out) both; }
+.set-row.done .tick { animation: bump 260ms var(--ease-out); }
+.set-row .input { transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out); }
+/* rest timer slides up; "Go" pulses */
+.timer { animation: timer-in 420ms var(--ease-drawer) backwards; }
+.timer.done .t { animation: pulse 900ms var(--ease-out) 2; }
+.ride-card:active { transform: scale(0.97); }
