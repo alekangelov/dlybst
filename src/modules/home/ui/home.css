@@ -1,0 +1,42 @@
+/* home: chores and admin. Shared kit classes do most of the work. */
+
+/* a due row: icon, name + status, actions */
+.hm-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--line); }
+.card.flush > .hm-row:first-child { border-top: 0; }
+.hm-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--text); }
+.hm-main:active { opacity: 0.6; }
+.hm-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hm-name { font-size: 17px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-sub { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-sub .warn-text { font-weight: 600; }
+.hm-acts { display: flex; align-items: center; gap: 6px; flex: none; }
+.hm-acts .btn { white-space: nowrap; }
+.hm-acts .icon-btn { color: var(--muted); }
+.hm-ic svg { width: 17px; height: 17px; }
+
+/* Add tab: big one-tap Done */
+.hm-add .hm-row { min-height: 68px; }
+.hm-add .btn.primary { min-height: 48px; padding: 0 20px; }
+
+/* section caption with a count */
+.hm-cap { display: flex; align-items: baseline; justify-content: space-between; padding: 0 16px; }
+
+/* cadence row in the editor */
+.hm-cad { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: center; }
+.hm-notes { height: auto; min-height: 88px; padding: 10px 12px; font-weight: 500; resize: vertical; line-height: 1.35; font-family: var(--font); }
+.hm-icons { display: flex; flex-wrap: wrap; gap: 8px; }
+.hm-icons button {
+  width: 44px; height: 44px; border-radius: 12px; border: 1px solid transparent; background: var(--surface2); color: var(--muted);
+  display: grid; place-items: center; cursor: pointer; transition: transform 160ms var(--ease-out);
+}
+.hm-icons button:active { transform: scale(0.94); }
+.hm-icons button[aria-pressed='true'] { color: var(--accent-ink); background: var(--accent); }
+.hm-icons svg { width: 20px; height: 20px; }
+
+/* history list */
+.hm-hist { display: flex; justify-content: space-between; gap: 10px; min-height: 44px; align-items: center; border-top: 1px solid var(--line); font-size: 15px; }
+.hm-hist:first-child { border-top: 0; }
+
+/* setup picks */
+.hm-date { width: 150px; flex: none; height: 40px; font-size: 17px; }
+.hm-acts .btn.sm { min-height: 44px; }
